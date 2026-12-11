@@ -211,9 +211,12 @@ function buildValidatedArticlePayload(input: ArticleInput) {
     if (
       !trimmedImg.startsWith('/') &&
       !trimmedImg.startsWith('https://') &&
-      !trimmedImg.startsWith('http://')
+      !trimmedImg.startsWith('http://') &&
+      !trimmedImg.startsWith('media://')
     ) {
-      throw new Error('ছবির লিংক অবশ্যই https://, http:// অথবা আপলোড করা পাথ হতে হবে।');
+      throw new Error(
+        'ছবির লিংক অবশ্যই https://, http:// অথবা আপলোড করা ছবির পাথ হতে হবে।'
+      );
     }
     payload.imageUrl = trimmedImg;
   }

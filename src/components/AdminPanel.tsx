@@ -32,6 +32,12 @@ import {
 } from '../services/newsService';
 import { CategoryId, NewsArticle } from '../types/news';
 import {
+  getCachedMediaUrl,
+  isMediaReference,
+  resolveMediaUrl,
+  uploadMediaToFirestore,
+} from '../services/mediaService';
+import {
   detectImageUrlIssue,
   getNewsImageCandidates,
   normalizeNewsImageUrl,
@@ -172,9 +178,40 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   }, [authReady, isAdmin]);
 
+  const [resolvedPreviewSrc, setResolvedPreviewSrc] = useState<string | undefined>(
+    () => getCachedMediaUrl(form.imageUrl)
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const raw = form.imageUrl.trim();
+    if (!raw) {
+      setResolvedPreviewSrc(undefined);
+      return;
+    }
+    if (!isMediaReference(raw)) {
+      setResolvedPreviewSrc(raw);
+      return;
+    }
+    const cached = getCachedMediaUrl(raw);
+    if (cached) {
+      setResolvedPreviewSrc(cached);
+      return;
+    }
+    setResolvedPreviewSrc(undefined);
+    void resolveMediaUrl(raw).then((dataUrl) => {
+      if (!cancelled) {
+        setResolvedPreviewSrc(dataUrl);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.imageUrl]);
+
   const previewCandidates = useMemo(
-    () => getNewsImageCandidates(form.imageUrl),
-    [form.imageUrl]
+    () => getNewsImageCandidates(resolvedPreviewSrc),
+    [resolvedPreviewSrc]
   );
 
   const imageUrlIssue = useMemo(() => {
@@ -186,7 +223,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   useEffect(() => {
     setPreviewCandidateIndex(0);
     setPreviewLoadError(false);
-  }, [form.imageUrl]);
+  }, [form.imageUrl, resolvedPreviewSrc]);
 
   const handleGoogleSignIn = async () => {
     setFeedback(null);
@@ -311,7 +348,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         }
       }
 
-      // On Vercel/static hosts (or when Node/PHP upload isn't available), try Firebase Storage
+      // On Vercel/static hosts (or when Node/PHP upload isn't available), try Firebase Storage first with quick fallback to compressed Firestore media
       if (!uploadedUrl) {
         try {
           const ext =
@@ -326,16 +363,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             storage,
             `news-images/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
           );
-          await uploadBytes(objectRef, blob, { contentType: mimeType });
-          uploadedUrl = await getDownloadURL(objectRef);
-        } catch {
-          setImageUploadFeedback({
-            type: 'error',
-            message:
-              'Vercel-এ সরাসরি ফোনের ছবি সেভ করার জন্য সার্ভার ফোল্ডার থাকে না এবং Firebase Storage এখনো চালু করা নেই। নিচের "ImgBB"-তে ছবি আপলোড করে Direct link (https://i.ibb.co/...) অথবা Google Drive-এর পাবলিক শেয়ার লিংক পেস্ট করুন।',
-            showHostingHelper: true,
+          const storageUpload = (async () => {
+            await uploadBytes(objectRef, blob, { contentType: mimeType });
+            return getDownloadURL(objectRef);
+          })();
+          const timeoutReject = new Promise<string>((_, reject) => {
+            window.setTimeout(
+              () => reject(new Error('storage-unavailable')),
+              3000
+            );
           });
-          return;
+          uploadedUrl = await Promise.race([storageUpload, timeoutReject]);
+        } catch {
+          uploadedUrl = await uploadMediaToFirestore(file, user);
         }
       }
 
@@ -1129,15 +1169,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {form.imageUrl && (
                     <div className="space-y-2">
                       <div className="relative w-full max-w-sm border border-[#F1D2D2] dark:border-[#422024] rounded-sm overflow-hidden bg-[#FDF2F2] dark:bg-[#1F1113]">
-                        <img
-                          src={
-                            previewCandidates[previewCandidateIndex] ||
-                            normalizeNewsImageUrl(form.imageUrl) ||
-                            form.imageUrl
-                          }
-                          alt="নির্বাচিত সংবাদের ছবি"
-                          referrerPolicy="no-referrer"
-                          onLoad={() => setPreviewLoadError(false)}
+                        {isMediaReference(form.imageUrl) && !resolvedPreviewSrc ? (
+                          <div className="w-full h-44 flex items-center justify-center text-xs text-[#5E4B4B] dark:text-[#C7A9A9]">
+                            ছবি লোড হচ্ছে...
+                          </div>
+                        ) : (
+                          <img
+                            src={
+                              previewCandidates[previewCandidateIndex] ||
+                              normalizeNewsImageUrl(resolvedPreviewSrc) ||
+                              resolvedPreviewSrc ||
+                              form.imageUrl
+                            }
+                            alt="নির্বাচিত সংবাদের ছবি"
+                            referrerPolicy="no-referrer"
+                            onLoad={() => setPreviewLoadError(false)}
                           onError={() => {
                             if (
                               previewCandidateIndex + 1 <
@@ -1148,8 +1194,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               setPreviewLoadError(true);
                             }
                           }}
-                          className="w-full h-44 object-cover block"
-                        />
+                            className="w-full h-44 object-cover block"
+                          />
+                        )}
                         <button
                           type="button"
                           onClick={() =>

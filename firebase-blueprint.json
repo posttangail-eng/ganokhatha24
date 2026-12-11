@@ -170,6 +170,36 @@
         }
       },
       "required": ["email", "name", "role", "addedBy", "createdAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Compressed news image stored by exact ID when object storage is unavailable.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "description": "Base64-encoded image data URI (JPEG, PNG, WebP, or GIF).",
+          "minLength": 30,
+          "maxLength": 350000
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "MIME type of the compressed image.",
+          "enum": ["image/jpeg", "image/png", "image/webp", "image/gif"]
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase UID of the admin who uploaded the image.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media asset was uploaded."
+        }
+      },
+      "required": ["dataUrl", "mimeType", "authorUid", "createdAt"]
     }
   },
   "firestore": {
@@ -180,6 +210,10 @@
     "/admins/{adminUid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Authorized admin accounts allowed to publish and edit news articles."
+    },
+    "/media/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Compressed uploaded news photographs referenced via media://{mediaId} (get by ID only, list forbidden)."
     }
   }
 }

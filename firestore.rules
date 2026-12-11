@@ -136,6 +136,19 @@ service cloud.firestore {
         data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128;
     }
 
+    function isValidMedia(data) {
+      return data.keys().hasAll(['dataUrl', 'mimeType', 'authorUid', 'createdAt']) &&
+        data.keys().hasOnly(['dataUrl', 'mimeType', 'authorUid', 'createdAt']) &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 30 &&
+        data.dataUrl.size() <= 350000 &&
+        data.dataUrl.matches('^data:image/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$') &&
+        data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] &&
+        data.authorUid is string &&
+        data.authorUid.size() >= 1 &&
+        data.authorUid.size() <= 128;
+    }
+
     // Published news articles & drafts
     match /articles/{articleId} {
       allow get: if isValidId(articleId) && (
@@ -198,6 +211,21 @@ service cloud.firestore {
 
       allow update: if false;
       allow delete: if isPrimaryAdmin() && isValidId(adminUid);
+    }
+
+    // Compressed uploaded news media (exact-ID get only, list forbidden)
+    match /media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if false;
+
+      allow create: if isAdmin() &&
+        isValidId(mediaId) &&
+        isValidMedia(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isValidId(mediaId) && isAdmin();
     }
   }
 }

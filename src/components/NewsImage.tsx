@@ -1,5 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Newspaper } from 'lucide-react';
+import {
+  getCachedMediaUrl,
+  isMediaReference,
+  resolveMediaUrl,
+} from '../services/mediaService';
 import { getNewsImageCandidates } from '../utils/imageUrl';
 
 interface NewsImageProps {
@@ -15,12 +20,69 @@ export const NewsImage: React.FC<NewsImageProps> = ({
   className = '',
   aspectClass = 'aspect-[4/3]',
 }) => {
-  const candidates = useMemo(() => getNewsImageCandidates(src), [src]);
+  const isMedia = isMediaReference(src);
+  const [resolvedSrc, setResolvedSrc] = useState<string | undefined>(() =>
+    getCachedMediaUrl(src)
+  );
+  const [resolvingMedia, setResolvingMedia] = useState<boolean>(() =>
+    Boolean(isMedia && !getCachedMediaUrl(src))
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+
+    if (!src) {
+      setResolvedSrc(undefined);
+      setResolvingMedia(false);
+      return;
+    }
+
+    if (!isMediaReference(src)) {
+      setResolvedSrc(src);
+      setResolvingMedia(false);
+      return;
+    }
+
+    const cached = getCachedMediaUrl(src);
+    if (cached) {
+      setResolvedSrc(cached);
+      setResolvingMedia(false);
+      return;
+    }
+
+    setResolvedSrc(undefined);
+    setResolvingMedia(true);
+
+    void resolveMediaUrl(src).then((dataUrl) => {
+      if (cancelled) return;
+      setResolvedSrc(dataUrl);
+      setResolvingMedia(false);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [src]);
+
+  const candidates = useMemo(
+    () => getNewsImageCandidates(resolvedSrc),
+    [resolvedSrc]
+  );
   const [candidateIndex, setCandidateIndex] = useState(0);
 
   useEffect(() => {
     setCandidateIndex(0);
-  }, [src]);
+  }, [resolvedSrc]);
+
+  if (resolvingMedia) {
+    return (
+      <div
+        className={`${aspectClass} w-full bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] animate-pulse ${className}`}
+        role="img"
+        aria-label={alt}
+      />
+    );
+  }
 
   const activeSrc = candidates[candidateIndex];
 

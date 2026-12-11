@@ -12,6 +12,7 @@
    - No shadow/ghost fields allowed (`keys().hasAll(...)` + `keys().hasOnly(...)` on create; `affectedKeys().hasOnly(...)` on update).
    - Every string enforces bounded `.size()`, IDs match `^[a-zA-Z0-9_\-]+$`, and `body` array enforces `1 <= size <= 40` with first element type and length checks.
 6. **PII Isolation**: `/admins/{adminUid}` contains admin emails and is strictly readable and writable only by verified admins (never publicly readable or self-assignable by regular users).
+7. **Media Collection Isolation & Size Bounds**: `/media/{mediaId}` stores compressed uploaded images (`<= 350,000` chars data URI, strict image MIME allowlist), supports exact-ID `get` only (`allow list: if false`), requires verified admin with matching `authorUid == request.auth.uid` and `createdAt == request.time` on create, is immutable on update (`allow update: if false`), and contains zero PII.
 
 ## 2. "Dirty Dozen" Adversarial Payloads (Must All Return PERMISSION_DENIED)
 1. **Unauthenticated Create**: Anonymous visitor attempts `create` on `/articles/fake-news`.
@@ -26,3 +27,6 @@
 10. **Empty or Non-String Body Array**: Admin attempts `create` with `body: []` or `body: [123]`.
 11. **Draft Scraping by Public**: Unauthenticated visitor attempts `get` on a `status: 'draft'` article or `list` `/articles` without `status == 'published'` filter.
 12. **Self-Admin Escalation**: Regular authenticated user attempts `create` on `/admins/{theirUid}` to grant themselves admin role.
+13. **Media Collection Listing**: Any visitor or admin attempts `list` on `/media` to enumerate uploaded images.
+14. **Non-Admin or Non-Image Media Upload**: Non-admin attempts `create` on `/media/img-1`, or admin uploads `text/html` / SVG / `> 350,000` char payload.
+15. **Media Mutation**: Any user attempts `update` on `/media/{mediaId}` to overwrite an existing uploaded image.

@@ -25,6 +25,10 @@ export function getNewsImageCandidates(rawUrl?: string): string[] {
   const trimmed = rawUrl.trim();
   if (!trimmed) return [];
 
+  if (trimmed.startsWith('media://')) {
+    return [trimmed];
+  }
+
   const driveId = extractGoogleDriveFileId(trimmed);
   if (driveId) {
     return [
@@ -62,13 +66,17 @@ export function detectImageUrlIssue(
   const trimmed = rawUrl.trim();
   if (!trimmed) return null;
 
+  if (trimmed.startsWith('media://')) {
+    return null;
+  }
+
   if (
     trimmed.startsWith('/uploads/') &&
     currentHostname &&
     (currentHostname.endsWith('.vercel.app') ||
       currentHostname.endsWith('.netlify.app'))
   ) {
-    return 'এই ছবিটি (/uploads/...) আগের সার্ভারের লোকাল ফোল্ডারে সংরক্ষিত ছিল, যা Vercel সাইটে পাওয়া যাবে না। অনুগ্রহ করে সরাসরি ছবির লিংক দিন বা নিচের আর্কাইভ থেকে ছবি নিন।';
+    return 'এই ছবিটি (/uploads/...) আগের সার্ভারের লোকাল ফোল্ডারে সংরক্ষিত ছিল, যা Vercel সাইটে পাওয়া যাবে না। অনুগ্রহ করে "ছবি আপলোড করুন" দিয়ে সরাসরি ছবি দিন বা নিচের আর্কাইভ থেকে ছবি নিন।';
   }
 
   if (/^https?:\/\/(?:www\.)?ibb\.co\/[a-zA-Z0-9]+/i.test(trimmed)) {

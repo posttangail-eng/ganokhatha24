@@ -11,6 +11,11 @@ import {
   Upload,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/newsData';
+import {
+  getCachedMediaUrl,
+  isMediaReference,
+  resolveMediaUrl,
+} from '../services/mediaService';
 import { CategoryId, NewsArticle } from '../types/news';
 import { formatBengaliDayAndDate, toBengaliDigits } from '../utils/bengaliDate';
 import { normalizeNewsImageUrl } from '../utils/imageUrl';
@@ -308,7 +313,13 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
 
     if (imageUrl) {
       try {
-        const photoImg = await loadImage(imageUrl);
+        const effectiveSrc = isMediaReference(imageUrl)
+          ? getCachedMediaUrl(imageUrl) ?? (await resolveMediaUrl(imageUrl))
+          : imageUrl;
+        if (!effectiveSrc) {
+          throw new Error('Media image not found');
+        }
+        const photoImg = await loadImage(effectiveSrc);
         drawCoverImage(ctx, photoImg, photoX, photoY, photoWidth, photoHeight);
       } catch {
         // Fallback neutral surface if remote image blocks CORS
@@ -922,9 +933,13 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           <input
             type="text"
             aria-label="ছবির লিংক"
-            value={imageUrl.startsWith('data:') ? '' : imageUrl}
+            value={
+              imageUrl.startsWith('data:') || imageUrl.startsWith('media://')
+                ? ''
+                : imageUrl
+            }
             onChange={(e) => setImageUrl(e.target.value)}
-            placeholder="অথবা ছবির লিংক (/uploads/...)"
+            placeholder="অথবা ছবির লিংক (/uploads/... বা https://...)"
             className="w-full px-3 py-2 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
           />
         </div>
