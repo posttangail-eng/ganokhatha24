@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { User, signInWithPopup, signOut } from 'firebase/auth';
+import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import {
   ArrowLeft,
   CheckCircle2,
   Database,
   Download,
   Edit3,
+  ExternalLink,
   Image as ImageIcon,
   LogIn,
   LogOut,
@@ -15,7 +17,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { auth, googleProvider } from '../firebase';
+import { auth, googleProvider, storage } from '../firebase';
 import { CATEGORIES, NEWS_ARTICLES } from '../data/newsData';
 import {
   ArticleInput,
@@ -29,7 +31,11 @@ import {
   updateArticle,
 } from '../services/newsService';
 import { CategoryId, NewsArticle } from '../types/news';
-import { normalizeNewsImageUrl } from '../utils/imageUrl';
+import {
+  detectImageUrlIssue,
+  getNewsImageCandidates,
+  normalizeNewsImageUrl,
+} from '../utils/imageUrl';
 import { PhotocardDraft, PhotocardStudio } from './PhotocardStudio';
 
 interface AdminPanelProps {
@@ -101,7 +107,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [loadingList, setLoadingList] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [previewCandidateIndex, setPreviewCandidateIndex] = useState(0);
   const [previewLoadError, setPreviewLoadError] = useState(false);
+  const [imageUploadFeedback, setImageUploadFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+    showHostingHelper?: boolean;
+  } | null>(null);
   const [seeding, setSeeding] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'publish' | 'photocard' | 'cpanel'>('publish');
@@ -160,7 +172,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   }, [authReady, isAdmin]);
 
+  const previewCandidates = useMemo(
+    () => getNewsImageCandidates(form.imageUrl),
+    [form.imageUrl]
+  );
+
+  const imageUrlIssue = useMemo(() => {
+    const host =
+      typeof window !== 'undefined' ? window.location.hostname : undefined;
+    return detectImageUrlIssue(form.imageUrl, host);
+  }, [form.imageUrl]);
+
   useEffect(() => {
+    setPreviewCandidateIndex(0);
     setPreviewLoadError(false);
   }, [form.imageUrl]);
 
@@ -188,6 +212,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setForm(INITIAL_FORM);
     setEditingId(null);
     setEditingReadCount(1);
+    setImageUploadFeedback(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -237,7 +262,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!file || !user) return;
 
     if (file.size > 12 * 1024 * 1024) {
-      setFeedback({
+      setImageUploadFeedback({
         type: 'error',
         message: 'ছবির আকার ১২ মেগাবাইটের কম হতে হবে।',
       });
@@ -246,49 +271,83 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
     setUploadingImage(true);
     setFeedback(null);
+    setImageUploadFeedback(null);
 
     try {
       const { blob, mimeType } = await compressImageIfNeeded(file);
       const idToken = await user.getIdToken();
+      const host =
+        typeof window !== 'undefined' ? window.location.hostname : '';
+      const isStaticHost =
+        host.endsWith('.vercel.app') || host.endsWith('.netlify.app');
 
-      const uploadToEndpoint = async (endpoint: string) =>
-        fetch(endpoint, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${idToken}`,
-            'Content-Type': mimeType,
-          },
-          body: blob,
-        });
+      let uploadedUrl = '';
 
-      let res = await uploadToEndpoint('/api/upload');
-      let responseType = res.headers.get('content-type') || '';
+      if (!isStaticHost) {
+        const uploadToEndpoint = async (endpoint: string) =>
+          fetch(endpoint, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${idToken}`,
+              'Content-Type': mimeType,
+            },
+            body: blob,
+          });
 
-      // On cPanel Apache shared hosting without Node.js, fall back automatically to /upload.php
-      if (!responseType.includes('application/json')) {
-        res = await uploadToEndpoint('/upload.php');
-        responseType = res.headers.get('content-type') || '';
+        let res = await uploadToEndpoint('/api/upload');
+        let responseType = res.headers.get('content-type') || '';
+
+        if (!responseType.includes('application/json')) {
+          res = await uploadToEndpoint('/upload.php');
+          responseType = res.headers.get('content-type') || '';
+        }
+
+        if (responseType.includes('application/json')) {
+          const data = (await res.json()) as { url?: string; error?: string };
+          if (!res.ok || !data.url) {
+            throw new Error(data.error || 'ছবি আপলোড সম্পন্ন হয়নি।');
+          }
+          uploadedUrl = data.url;
+        }
       }
 
-      if (!responseType.includes('application/json')) {
-        throw new Error(
-          'এই স্ট্যাটিক হোস্টিংয়ে সার্ভার আপলোড সক্রিয় নেই। সরাসরি ছবির লিংক (.jpg/.png) অথবা Google Drive শেয়ার লিংক দিন কিংবা নিচের আর্কাইভ থেকে ছবি বেছে নিন।'
-        );
-      }
-
-      const data = (await res.json()) as { url?: string; error?: string };
-      if (!res.ok || !data.url) {
-        throw new Error(data.error || 'ছবি আপলোড সম্পন্ন হয়নি।');
+      // On Vercel/static hosts (or when Node/PHP upload isn't available), try Firebase Storage
+      if (!uploadedUrl) {
+        try {
+          const ext =
+            mimeType === 'image/png'
+              ? 'png'
+              : mimeType === 'image/webp'
+              ? 'webp'
+              : mimeType === 'image/gif'
+              ? 'gif'
+              : 'jpg';
+          const objectRef = storageRef(
+            storage,
+            `news-images/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+          );
+          await uploadBytes(objectRef, blob, { contentType: mimeType });
+          uploadedUrl = await getDownloadURL(objectRef);
+        } catch {
+          setImageUploadFeedback({
+            type: 'error',
+            message:
+              'Vercel-এ সরাসরি ফোনের ছবি সেভ করার জন্য সার্ভার ফোল্ডার থাকে না এবং Firebase Storage এখনো চালু করা নেই। নিচের "ImgBB"-তে ছবি আপলোড করে Direct link (https://i.ibb.co/...) অথবা Google Drive-এর পাবলিক শেয়ার লিংক পেস্ট করুন।',
+            showHostingHelper: true,
+          });
+          return;
+        }
       }
 
       setPreviewLoadError(false);
-      setForm((prev) => ({ ...prev, imageUrl: data.url || '' }));
-      setFeedback({
+      setPreviewCandidateIndex(0);
+      setForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
+      setImageUploadFeedback({
         type: 'success',
-        message: 'ছবিটি সফলভাবে আপলোড হয়েছে।',
+        message: 'ছবিটি সফলভাবে আপলোড হয়েছে ও প্রিভিউয়ে যুক্ত হয়েছে।',
       });
     } catch (err) {
-      setFeedback({
+      setImageUploadFeedback({
         type: 'error',
         message:
           err instanceof Error ? err.message : 'ছবি আপলোড করতে সমস্যা হয়েছে।',
@@ -320,6 +379,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       status: article.status || 'published',
     });
     setFeedback(null);
+    setImageUploadFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -328,6 +388,21 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!user || !isAdmin) return;
 
     setFeedback(null);
+
+    if (imageUrlIssue) {
+      setFeedback({ type: 'error', message: imageUrlIssue });
+      setImageUploadFeedback({ type: 'error', message: imageUrlIssue });
+      return;
+    }
+
+    if (form.imageUrl.trim() && previewLoadError) {
+      const msg =
+        'আপনার দেওয়া ছবির লিংকটি লোড হচ্ছে না। অনুগ্রহ করে সঠিক সরাসরি ছবির লিংক দিন অথবা ছবির ঘর খালি করে নিচের আর্কাইভ থেকে ছবি বেছে নিন।';
+      setFeedback({ type: 'error', message: msg });
+      setImageUploadFeedback({ type: 'error', message: msg });
+      return;
+    }
+
     const paragraphs = form.bodyText
       .split(/\n+/)
       .map((p) => p.trim())
@@ -1022,16 +1097,57 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </div>
                   </div>
 
+                  {/* Inline Upload Feedback Right Below Upload Box (Visible on Mobile) */}
+                  {imageUploadFeedback && (
+                    <div
+                      className={`p-3.5 rounded-sm border text-xs space-y-2 ${
+                        imageUploadFeedback.type === 'success'
+                          ? 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900 text-emerald-900 dark:text-emerald-200'
+                          : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900 text-[#991B1B] dark:text-[#FCA5A5]'
+                      }`}
+                    >
+                      <p className="leading-relaxed break-words [overflow-wrap:anywhere]">
+                        {imageUploadFeedback.message}
+                      </p>
+                      {imageUploadFeedback.showHostingHelper && (
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <a
+                            href="https://imgbb.com/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold rounded-sm transition-colors"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            <span>ImgBB-তে ছবি আপলোড করে লিংক আনুন</span>
+                          </a>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
                   {/* Live Uploaded / Selected Image Preview */}
                   {form.imageUrl && (
                     <div className="space-y-2">
                       <div className="relative w-full max-w-sm border border-[#F1D2D2] dark:border-[#422024] rounded-sm overflow-hidden bg-[#FDF2F2] dark:bg-[#1F1113]">
                         <img
-                          src={normalizeNewsImageUrl(form.imageUrl) || form.imageUrl}
+                          src={
+                            previewCandidates[previewCandidateIndex] ||
+                            normalizeNewsImageUrl(form.imageUrl) ||
+                            form.imageUrl
+                          }
                           alt="নির্বাচিত সংবাদের ছবি"
                           referrerPolicy="no-referrer"
                           onLoad={() => setPreviewLoadError(false)}
-                          onError={() => setPreviewLoadError(true)}
+                          onError={() => {
+                            if (
+                              previewCandidateIndex + 1 <
+                              previewCandidates.length
+                            ) {
+                              setPreviewCandidateIndex((prev) => prev + 1);
+                            } else {
+                              setPreviewLoadError(true);
+                            }
+                          }}
                           className="w-full h-44 object-cover block"
                         />
                         <button
@@ -1045,9 +1161,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      {previewLoadError && (
+                      {(imageUrlIssue || previewLoadError) && (
                         <p className="text-xs text-[#B91C1C] dark:text-[#F87171] leading-relaxed">
-                          সতর্কতা: এই লিংকটি ছবি হিসেবে লোড হচ্ছে না (হয়তো সরাসরি ছবির লিংক নয় বা লিংকটি অকার্যকর)। প্রকাশ করলে সংবাদের ছবি দেখা যাবে না—অনুগ্রহ করে সরাসরি ছবির লিংক (.jpg/.png/.webp), Google Drive শেয়ার লিংক দিন অথবা ডিভাইস থেকে আপলোড করুন।
+                          {imageUrlIssue ||
+                            'সতর্কতা: এই লিংকটি ছবি হিসেবে লোড হচ্ছে না (হয়তো Google Drive-এ "Anyone with the link" চালু নেই অথবা সরাসরি ছবির লিংক নয়)। প্রকাশ করলে সংবাদের ছবি দেখা যাবে না—অনুগ্রহ করে সরাসরি ছবির লিংক (.jpg/.png/.webp) দিন।'}
                         </p>
                       )}
                     </div>
@@ -1059,23 +1176,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       htmlFor="post-image"
                       className="block text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] mb-1"
                     >
-                      অথবা সরাসরি ছবির লিংক (URL / Google Drive লিংক) দিন কিংবা নিচের আর্কাইভ থেকে বেছে নিন
+                      সরাসরি ছবির লিংক (ImgBB Direct link / Google Drive পাবলিক লিংক) দিন অথবা নিচের আর্কাইভ থেকে বেছে নিন
                     </label>
                     <input
                       id="post-image"
                       type="text"
                       maxLength={1000}
                       value={form.imageUrl}
-                      onChange={(e) =>
-                        setForm((prev) => ({ ...prev, imageUrl: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setImageUploadFeedback(null);
+                        setForm((prev) => ({ ...prev, imageUrl: e.target.value }));
+                      }}
                       onBlur={(e) => {
                         const normalized = normalizeNewsImageUrl(e.target.value);
                         if (normalized && normalized !== e.target.value) {
                           setForm((prev) => ({ ...prev, imageUrl: normalized }));
                         }
                       }}
-                      placeholder="/uploads/... অথবা https://..."
+                      placeholder="https://i.ibb.co/... অথবা https://drive.google.com/..."
                       className="w-full px-3.5 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
                     />
                   </div>

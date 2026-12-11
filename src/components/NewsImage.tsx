@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Newspaper } from 'lucide-react';
-import { normalizeNewsImageUrl } from '../utils/imageUrl';
+import { getNewsImageCandidates } from '../utils/imageUrl';
 
 interface NewsImageProps {
   src?: string;
@@ -15,14 +15,16 @@ export const NewsImage: React.FC<NewsImageProps> = ({
   className = '',
   aspectClass = 'aspect-[4/3]',
 }) => {
-  const resolvedSrc = normalizeNewsImageUrl(src);
-  const [hasError, setHasError] = useState(false);
+  const candidates = useMemo(() => getNewsImageCandidates(src), [src]);
+  const [candidateIndex, setCandidateIndex] = useState(0);
 
   useEffect(() => {
-    setHasError(false);
-  }, [resolvedSrc]);
+    setCandidateIndex(0);
+  }, [src]);
 
-  if (!resolvedSrc || hasError) {
+  const activeSrc = candidates[candidateIndex];
+
+  if (!activeSrc) {
     return (
       <div
         className={`${aspectClass} w-full bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] flex flex-col items-center justify-center p-6 text-center select-none ${className}`}
@@ -42,10 +44,12 @@ export const NewsImage: React.FC<NewsImageProps> = ({
       className={`${aspectClass} w-full overflow-hidden bg-[#FDF2F2] dark:bg-[#1F1113] ${className}`}
     >
       <img
-        src={resolvedSrc}
+        src={activeSrc}
         alt={alt}
         referrerPolicy="no-referrer"
-        onError={() => setHasError(true)}
+        onError={() => {
+          setCandidateIndex((prev) => prev + 1);
+        }}
         className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
       />
     </div>
