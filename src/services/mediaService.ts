@@ -57,7 +57,6 @@ function writeToLocalStorage(mediaId: string, dataUrl: string): void {
       window.localStorage.setItem(`${STORAGE_PREFIX}${mediaId}`, dataUrl);
       window.localStorage.setItem(STORAGE_INDEX_KEY, JSON.stringify(deduped));
     } catch {
-      // Evict oldest half on QuotaExceededError and retry once
       const evictCount = Math.ceil(deduped.length / 2);
       for (let i = 0; i < evictCount; i += 1) {
         const dropped = deduped.shift();
@@ -155,30 +154,71 @@ function readBlobAsDataUrl(blob: Blob): Promise<string> {
   });
 }
 
+interface DecodedImage {
+  width: number;
+  height: number;
+  draw: (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+  cleanup: () => void;
+}
+
+async function decodeImageSource(source: File | Blob): Promise<DecodedImage> {
+  if (typeof createImageBitmap === 'function') {
+    try {
+      const bitmap = await createImageBitmap(source);
+      return {
+        width: bitmap.width,
+        height: bitmap.height,
+        draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+        cleanup: () => bitmap.close(),
+      };
+    } catch {
+      // Fallback to HTMLImageElement below for Android gallery edge cases
+    }
+  }
+
+  const objectUrl = URL.createObjectURL(source);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () =>
+        reject(new Error('এই ফাইলটি বৈধ ছবি হিসেবে পড়া যায়নি।'));
+      el.src = objectUrl;
+    });
+    return {
+      width: img.naturalWidth || img.width,
+      height: img.naturalHeight || img.height,
+      draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+      cleanup: () => URL.revokeObjectURL(objectUrl),
+    };
+  } catch (err) {
+    URL.revokeObjectURL(objectUrl);
+    throw err;
+  }
+}
+
 type AllowedImageMime = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
 
 export async function compressToDataUrl(
   source: File | Blob,
   maxChars = MAX_MEDIA_DATA_URL_CHARS
 ): Promise<{ dataUrl: string; mimeType: AllowedImageMime }> {
-  const allowed: AllowedImageMime[] = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'image/gif',
-  ];
-  if (!allowed.includes(source.type as AllowedImageMime)) {
+  const rawType = (source.type || '').toLowerCase().trim();
+  if (rawType && !rawType.startsWith('image/')) {
     throw new Error('শুধুমাত্র JPG, PNG, WebP অথবা GIF ছবি আপলোড করা যাবে।');
   }
 
-  if (source.type === 'image/gif') {
+  if (rawType === 'image/gif') {
     const rawGif = await readBlobAsDataUrl(source);
-    if (rawGif.length <= maxChars) {
+    if (
+      rawGif.startsWith('data:image/gif;base64,') &&
+      rawGif.length <= maxChars
+    ) {
       return { dataUrl: rawGif, mimeType: 'image/gif' };
     }
   }
 
-  const bitmap = await createImageBitmap(source);
+  const decoded = await decodeImageSource(source);
   try {
     const steps: Array<[number, number]> = [
       [1080, 0.8],
@@ -196,13 +236,13 @@ export async function compressToDataUrl(
     }
 
     for (const [maxWidth, quality] of steps) {
-      const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
-      const targetW = Math.max(1, Math.round(bitmap.width * scale));
-      const targetH = Math.max(1, Math.round(bitmap.height * scale));
+      const scale = decoded.width > maxWidth ? maxWidth / decoded.width : 1;
+      const targetW = Math.max(1, Math.round(decoded.width * scale));
+      const targetH = Math.max(1, Math.round(decoded.height * scale));
       canvas.width = targetW;
       canvas.height = targetH;
       ctx.clearRect(0, 0, targetW, targetH);
-      ctx.drawImage(bitmap, 0, 0, targetW, targetH);
+      decoded.draw(ctx, targetW, targetH);
 
       const webpUrl = canvas.toDataURL('image/webp', quality);
       if (
@@ -221,11 +261,10 @@ export async function compressToDataUrl(
       }
     }
 
-    // Final lowest-bound pass
-    const finalScale = bitmap.width > 400 ? 400 / bitmap.width : 1;
-    canvas.width = Math.max(1, Math.round(bitmap.width * finalScale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * finalScale));
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const finalScale = decoded.width > 400 ? 400 / decoded.width : 1;
+    canvas.width = Math.max(1, Math.round(decoded.width * finalScale));
+    canvas.height = Math.max(1, Math.round(decoded.height * finalScale));
+    decoded.draw(ctx, canvas.width, canvas.height);
 
     const fallbackWebp = canvas.toDataURL('image/webp', 0.36);
     if (
@@ -247,7 +286,7 @@ export async function compressToDataUrl(
       'ছবিটি অতিরিক্ত বড় হওয়ায় অপ্টিমাইজ করা যায়নি। অনুগ্রহ করে ছোট আকারের ছবি বেছে নিন।'
     );
   } finally {
-    bitmap.close();
+    decoded.cleanup();
   }
 }
 

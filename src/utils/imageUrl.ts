@@ -88,7 +88,11 @@ export function detectImageUrlIssue(
   }
 
   if (/^https?:\/\/photos\.(?:google|app\.goo\.gl)/i.test(trimmed)) {
-    return 'Google Photos-এর শেয়ার লিংক সরাসরি ছবি হিসেবে কাজ করে না। ImgBB অথবা Google Drive-এ পাবলিক শেয়ার করে লিংক দিন।';
+    return 'Google Photos-এর শেয়ার লিংক সরাসরি ছবি হিসেবে কাজ করে না। উপরের "ছবি আপলোড করুন" বোতাম দিয়ে সরাসরি ফোন বা কম্পিউটার থেকে ছবি দিন।';
+  }
+
+  if (/res\.cloudinary\.com\/[^/]+\/image\/upload\/.*cloudinary-tools-uploads/i.test(trimmed)) {
+    return 'Cloudinary Tools-এর অস্থায়ী লিংক কিছুক্ষণ পর মুছে যায় (404 দেখায়)। উপরের "ছবি আপলোড করুন" বোতাম দিয়ে সরাসরি আপনার ফোন থেকে ছবি আপলোড করুন।';
   }
 
   return null;

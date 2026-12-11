@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { User, signInWithPopup, signOut } from 'firebase/auth';
-import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -17,7 +16,8 @@ import {
   Upload,
   X,
 } from 'lucide-react';
-import { auth, googleProvider, storage } from '../firebase';
+import { auth, googleProvider } from '../firebase';
+import { NewsImage } from './NewsImage';
 import { CATEGORIES, NEWS_ARTICLES } from '../data/newsData';
 import {
   ArticleInput,
@@ -255,53 +255,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   };
 
-  const compressImageIfNeeded = async (
-    file: File
-  ): Promise<{ blob: Blob; mimeType: string }> => {
-    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    if (!allowed.includes(file.type)) {
-      throw new Error('শুধুমাত্র JPG, PNG, WebP অথবা GIF ছবি আপলোড করা যাবে।');
-    }
-    if (file.type === 'image/gif' || file.size <= 900 * 1024) {
-      return { blob: file, mimeType: file.type };
-    }
-
-    const bitmap = await createImageBitmap(file);
-    const maxWidth = 1400;
-    const scale = bitmap.width > maxWidth ? maxWidth / bitmap.width : 1;
-    const targetW = Math.round(bitmap.width * scale);
-    const targetH = Math.round(bitmap.height * scale);
-
-    const canvas = document.createElement('canvas');
-    canvas.width = targetW;
-    canvas.height = targetH;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      bitmap.close();
-      return { blob: file, mimeType: file.type };
-    }
-    ctx.drawImage(bitmap, 0, 0, targetW, targetH);
-    bitmap.close();
-
-    const compressed = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/jpeg', 0.84)
-    );
-    if (!compressed) {
-      return { blob: file, mimeType: file.type };
-    }
-    return { blob: compressed, mimeType: 'image/jpeg' };
-  };
-
   const handleImageFileChange = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     const file = e.target.files?.[0];
     if (!file || !user) return;
 
-    if (file.size > 12 * 1024 * 1024) {
+    if (file.size > 15 * 1024 * 1024) {
       setImageUploadFeedback({
         type: 'error',
-        message: 'ছবির আকার ১২ মেগাবাইটের কম হতে হবে।',
+        message: 'ছবির আকার ১৫ মেগাবাইটের কম হতে হবে।',
       });
       return;
     }
@@ -311,80 +274,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setImageUploadFeedback(null);
 
     try {
-      const { blob, mimeType } = await compressImageIfNeeded(file);
-      const idToken = await user.getIdToken();
-      const host =
-        typeof window !== 'undefined' ? window.location.hostname : '';
-      const isStaticHost =
-        host.endsWith('.vercel.app') || host.endsWith('.netlify.app');
-
-      let uploadedUrl = '';
-
-      if (!isStaticHost) {
-        const uploadToEndpoint = async (endpoint: string) =>
-          fetch(endpoint, {
-            method: 'POST',
-            headers: {
-              Authorization: `Bearer ${idToken}`,
-              'Content-Type': mimeType,
-            },
-            body: blob,
-          });
-
-        let res = await uploadToEndpoint('/api/upload');
-        let responseType = res.headers.get('content-type') || '';
-
-        if (!responseType.includes('application/json')) {
-          res = await uploadToEndpoint('/upload.php');
-          responseType = res.headers.get('content-type') || '';
-        }
-
-        if (responseType.includes('application/json')) {
-          const data = (await res.json()) as { url?: string; error?: string };
-          if (!res.ok || !data.url) {
-            throw new Error(data.error || 'ছবি আপলোড সম্পন্ন হয়নি।');
-          }
-          uploadedUrl = data.url;
-        }
-      }
-
-      // On Vercel/static hosts (or when Node/PHP upload isn't available), try Firebase Storage first with quick fallback to compressed Firestore media
-      if (!uploadedUrl) {
-        try {
-          const ext =
-            mimeType === 'image/png'
-              ? 'png'
-              : mimeType === 'image/webp'
-              ? 'webp'
-              : mimeType === 'image/gif'
-              ? 'gif'
-              : 'jpg';
-          const objectRef = storageRef(
-            storage,
-            `news-images/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
-          );
-          const storageUpload = (async () => {
-            await uploadBytes(objectRef, blob, { contentType: mimeType });
-            return getDownloadURL(objectRef);
-          })();
-          const timeoutReject = new Promise<string>((_, reject) => {
-            window.setTimeout(
-              () => reject(new Error('storage-unavailable')),
-              3000
-            );
-          });
-          uploadedUrl = await Promise.race([storageUpload, timeoutReject]);
-        } catch {
-          uploadedUrl = await uploadMediaToFirestore(file, user);
-        }
-      }
+      const uploadedUrl = await uploadMediaToFirestore(file, user);
 
       setPreviewLoadError(false);
       setPreviewCandidateIndex(0);
       setForm((prev) => ({ ...prev, imageUrl: uploadedUrl }));
       setImageUploadFeedback({
         type: 'success',
-        message: 'ছবিটি সফলভাবে আপলোড হয়েছে ও প্রিভিউয়ে যুক্ত হয়েছে।',
+        message:
+          'ছবিটি সফলভাবে আপলোড ও সংরক্ষিত হয়েছে। নিচে "সংবাদ প্রকাশ / হালনাগাদ করুন" বোতামে চাপুন।',
       });
     } catch (err) {
       setImageUploadFeedback({
@@ -1117,7 +1015,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         ref={fileInputRef}
                         id="post-image-file"
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        accept="image/*"
                         onChange={handleImageFileChange}
                         className="sr-only"
                       />
@@ -1208,10 +1106,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <X className="w-3.5 h-3.5" />
                         </button>
                       </div>
+                      {isMediaReference(form.imageUrl) && !previewLoadError && (
+                        <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                          ডিভাইস থেকে সরাসরি আপলোড করা ছবি সংযুক্ত রয়েছে।
+                        </p>
+                      )}
                       {(imageUrlIssue || previewLoadError) && (
                         <p className="text-xs text-[#B91C1C] dark:text-[#F87171] leading-relaxed">
                           {imageUrlIssue ||
-                            'সতর্কতা: এই লিংকটি ছবি হিসেবে লোড হচ্ছে না (হয়তো Google Drive-এ "Anyone with the link" চালু নেই অথবা সরাসরি ছবির লিংক নয়)। প্রকাশ করলে সংবাদের ছবি দেখা যাবে না—অনুগ্রহ করে সরাসরি ছবির লিংক (.jpg/.png/.webp) দিন।'}
+                            'সতর্কতা: এই ছবির লিংকটি কাজ করছে না (মেয়াদোত্তীর্ণ বা ভুল লিংক)। উপরের "ছবি আপলোড করুন" বোতামে ট্যাপ করে আপনার ফোন/কম্পিউটার থেকে সরাসরি ছবি আপলোড করুন।'}
                         </p>
                       )}
                     </div>
@@ -1223,13 +1126,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       htmlFor="post-image"
                       className="block text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] mb-1"
                     >
-                      সরাসরি ছবির লিংক (ImgBB Direct link / Google Drive পাবলিক লিংক) দিন অথবা নিচের আর্কাইভ থেকে বেছে নিন
+                      অথবা সরাসরি ছবির লিংক দিন / নিচের আর্কাইভ থেকে বেছে নিন
                     </label>
                     <input
                       id="post-image"
                       type="text"
                       maxLength={1000}
-                      value={form.imageUrl}
+                      value={isMediaReference(form.imageUrl) ? '' : form.imageUrl}
                       onChange={(e) => {
                         setImageUploadFeedback(null);
                         setForm((prev) => ({ ...prev, imageUrl: e.target.value }));
@@ -1240,7 +1143,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           setForm((prev) => ({ ...prev, imageUrl: normalized }));
                         }
                       }}
-                      placeholder="https://i.ibb.co/... অথবা https://drive.google.com/..."
+                      placeholder="https://... (যদি সরাসরি ছবি আপলোড না করেন)"
                       className="w-full px-3.5 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
                     />
                   </div>
@@ -1436,16 +1339,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div className="divide-y divide-[#E5BABA] dark:divide-[#4B2328]">
                   {adminArticles.map((item) => (
                     <div key={item.id} className="py-3.5 space-y-2">
-                      <div className="flex items-center justify-between gap-2 text-xs text-[#5E4B4B] dark:text-[#C7A9A9]">
-                        <span>
-                          {item.categoryLabel} ·{' '}
-                          {item.status === 'draft' ? 'খসড়া' : 'প্রকাশিত'}
-                        </span>
-                        <span>{item.publishedAt}</span>
+                      <div className="flex items-start gap-3">
+                        <div className="w-16 shrink-0">
+                          <NewsImage
+                            src={item.imageUrl}
+                            alt={item.headline}
+                            aspectClass="aspect-[4/3]"
+                            className="rounded-xs border border-[#E5BABA] dark:border-[#4B2328]"
+                          />
+                        </div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#5E4B4B] dark:text-[#C7A9A9]">
+                            <span>
+                              {item.categoryLabel} ·{' '}
+                              {item.status === 'draft' ? 'খসড়া' : 'প্রকাশিত'}
+                            </span>
+                            <span>{item.publishedAt}</span>
+                          </div>
+                          <h3 className="font-serif text-sm font-bold text-[#1A1111] dark:text-[#FAF0F0] leading-snug">
+                            {item.headline}
+                          </h3>
+                        </div>
                       </div>
-                      <h3 className="font-serif text-sm font-bold text-[#1A1111] dark:text-[#FAF0F0] leading-snug">
-                        {item.headline}
-                      </h3>
                       <div className="flex items-center gap-3 pt-1">
                         <button
                           type="button"

@@ -910,7 +910,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               ref={fileInputRef}
               id="pc-file-input"
               type="file"
-              accept="image/jpeg,image/png,image/webp"
+              accept="image/*"
               onChange={handleLocalImageSelect}
               className="sr-only"
             />
