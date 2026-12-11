@@ -1,0 +1,203 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isPrimaryAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() in [
+          'bdraselsikder@gmail.com',
+          'posttangail@gmail.com'
+        ];
+    }
+
+    function isAdmin() {
+      return isPrimaryAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'bangladesh',
+        'politics',
+        'international',
+        'economy',
+        'tech',
+        'sports',
+        'culture',
+        'opinion'
+      ];
+    }
+
+    function isValidTier(tier) {
+      return tier in ['lead', 'featured', 'standard', 'opinion'];
+    }
+
+    function isValidArticle(data) {
+      return data.keys().hasAll([
+          'slug',
+          'category',
+          'categoryLabel',
+          'tier',
+          'headline',
+          'deck',
+          'author',
+          'authorRole',
+          'dateline',
+          'publishedAt',
+          'readTime',
+          'body',
+          'isBreaking',
+          'status',
+          'readCount',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'slug',
+          'category',
+          'categoryLabel',
+          'tier',
+          'headline',
+          'deck',
+          'author',
+          'authorRole',
+          'dateline',
+          'publishedAt',
+          'readTime',
+          'imageUrl',
+          'imageCaption',
+          'pullQuote',
+          'body',
+          'isBreaking',
+          'status',
+          'readCount',
+          'authorUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 160 && data.slug.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.category is string && isValidCategory(data.category) &&
+        data.categoryLabel is string && data.categoryLabel.size() >= 2 && data.categoryLabel.size() <= 40 &&
+        data.tier is string && isValidTier(data.tier) &&
+        data.headline is string && data.headline.size() >= 5 && data.headline.size() <= 300 &&
+        data.deck is string && data.deck.size() >= 5 && data.deck.size() <= 600 &&
+        data.author is string && data.author.size() >= 2 && data.author.size() <= 120 &&
+        data.authorRole is string && data.authorRole.size() >= 2 && data.authorRole.size() <= 120 &&
+        data.dateline is string && data.dateline.size() >= 2 && data.dateline.size() <= 80 &&
+        data.publishedAt is string && data.publishedAt.size() >= 3 && data.publishedAt.size() <= 80 &&
+        data.readTime is string && data.readTime.size() >= 3 && data.readTime.size() <= 40 &&
+        (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000)) &&
+        (!('imageCaption' in data) || (data.imageCaption is string && data.imageCaption.size() <= 300)) &&
+        (!('pullQuote' in data) || (data.pullQuote is string && data.pullQuote.size() <= 500)) &&
+        data.body is list && data.body.size() >= 1 && data.body.size() <= 40 &&
+        data.body[0] is string && data.body[0].size() >= 5 && data.body[0].size() <= 4000 &&
+        data.isBreaking is bool &&
+        data.status in ['published', 'draft'] &&
+        data.readCount is int && data.readCount >= 0 && data.readCount <= 100000000 &&
+        data.authorUid is string && data.authorUid.size() >= 1 && data.authorUid.size() <= 128;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'name', 'role', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'name', 'role', 'addedBy', 'createdAt']) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.role == 'admin' &&
+        data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128;
+    }
+
+    // Published news articles & drafts
+    match /articles/{articleId} {
+      allow get: if isValidId(articleId) && (
+        isAdmin() ||
+        (resource != null && existing().status == 'published')
+      );
+      allow list: if isAdmin() || existing().status == 'published';
+
+      allow create: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().authorUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(articleId) &&
+        isValidArticle(incoming()) &&
+        incoming().authorUid == existing().authorUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug',
+          'category',
+          'categoryLabel',
+          'tier',
+          'headline',
+          'deck',
+          'author',
+          'authorRole',
+          'dateline',
+          'publishedAt',
+          'readTime',
+          'imageUrl',
+          'imageCaption',
+          'pullQuote',
+          'body',
+          'isBreaking',
+          'status',
+          'readCount',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(articleId) && isAdmin();
+    }
+
+    // Admin registry (PII restricted strictly to verified admins)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isVerifiedUser() && request.auth.uid == adminUid) ||
+        isPrimaryAdmin()
+      );
+      allow list: if isPrimaryAdmin();
+
+      allow create: if isPrimaryAdmin() &&
+        isValidId(adminUid) &&
+        isValidAdminUser(incoming()) &&
+        incoming().addedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isPrimaryAdmin() && isValidId(adminUid);
+    }
+  }
+}

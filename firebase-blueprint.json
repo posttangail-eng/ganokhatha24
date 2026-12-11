@@ -1,0 +1,185 @@
+{
+  "entities": {
+    "Article": {
+      "title": "Article",
+      "description": "A Bengali news article, editorial, or opinion piece published on গনকথা.কম.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "description": "URL-safe identifier slug for the article.",
+          "minLength": 2,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "description": "Primary news section key.",
+          "enum": ["bangladesh", "politics", "international", "economy", "tech", "sports", "culture", "opinion"]
+        },
+        "categoryLabel": {
+          "type": "string",
+          "description": "Bengali display label for the category.",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "tier": {
+          "type": "string",
+          "description": "Editorial placement tier on the front page.",
+          "enum": ["lead", "featured", "standard", "opinion"]
+        },
+        "headline": {
+          "type": "string",
+          "description": "Bengali headline of the news report.",
+          "minLength": 5,
+          "maxLength": 300
+        },
+        "deck": {
+          "type": "string",
+          "description": "Concise summary deck below the headline.",
+          "minLength": 5,
+          "maxLength": 600
+        },
+        "author": {
+          "type": "string",
+          "description": "Reporter or columnist name.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "authorRole": {
+          "type": "string",
+          "description": "Reporter title or editorial desk.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "dateline": {
+          "type": "string",
+          "description": "Location dateline (e.g., ঢাকা, চট্টগ্রাম).",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "publishedAt": {
+          "type": "string",
+          "description": "Formatted Bengali date and time label.",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "readTime": {
+          "type": "string",
+          "description": "Estimated Bengali reading time label.",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "Optional URL or local asset path for the article photograph.",
+          "maxLength": 1000
+        },
+        "imageCaption": {
+          "type": "string",
+          "description": "Optional figure caption for the photograph.",
+          "maxLength": 300
+        },
+        "pullQuote": {
+          "type": "string",
+          "description": "Optional highlighted quote inside the article.",
+          "maxLength": 500
+        },
+        "body": {
+          "type": "array",
+          "description": "Ordered list of Bengali prose paragraphs."
+        },
+        "isBreaking": {
+          "type": "boolean",
+          "description": "Whether the article appears in the sliding ticker."
+        },
+        "status": {
+          "type": "string",
+          "description": "Publication visibility state.",
+          "enum": ["published", "draft"]
+        },
+        "readCount": {
+          "type": "number",
+          "description": "Total read counter for ranking most-read stories."
+        },
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase UID of the admin who created the article.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the article was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the article was last updated."
+        }
+      },
+      "required": [
+        "slug",
+        "category",
+        "categoryLabel",
+        "tier",
+        "headline",
+        "deck",
+        "author",
+        "authorRole",
+        "dateline",
+        "publishedAt",
+        "readTime",
+        "body",
+        "isBreaking",
+        "status",
+        "readCount",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized editorial administrator record keyed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "name", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/articles/{articleId}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Published news articles (publicly readable) and drafts (admin-only)."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts allowed to publish and edit news articles."
+    }
+  }
+}

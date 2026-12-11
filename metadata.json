@@ -1,0 +1,8 @@
+{
+  "name": "Remix গনকথা.কম",
+  "description": "গনকথা.কম — বাংলাদেশের নির্ভরযোগ্য, নিরপেক্ষ ও অনুসন্ধানী বাংলা সংবাদমাধ্যম। জাতীয়, আন্তর্জাতিক, অর্থনীতি, প্রযুক্তি ও মতামতের প্রতিদিনের নির্ভরযোগ্য সংস্করণ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
