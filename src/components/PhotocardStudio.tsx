@@ -35,7 +35,7 @@ interface PhotocardStudioProps {
 }
 
 type CardAspect = 'square' | 'portrait';
-type CardTheme = 'classic' | 'light' | 'dark';
+type CardTheme = 'classic' | 'crimson' | 'light';
 
 const EXTRA_CARD_CATEGORIES = [
   'ব্রেকিং নিউজ',
@@ -169,6 +169,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
   const [isCustomCategory, setIsCustomCategory] = useState(false);
   const [aspect, setAspect] = useState<CardAspect>('square');
   const [theme, setTheme] = useState<CardTheme>('classic');
+  const [photoCredit, setPhotoCredit] = useState('ছবি: গনকথা');
   const [customHeadlineSize, setCustomHeadlineSize] = useState<number | null>(
     null
   );
@@ -176,7 +177,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
   const [renderError, setRenderError] = useState('');
   const [isRendering, setIsRendering] = useState(false);
 
-  const defaultHeadlineSize = aspect === 'square' ? 46 : 52;
+  const defaultHeadlineSize = aspect === 'square' ? 54 : 60;
   const activeHeadlineSize = customHeadlineSize ?? defaultHeadlineSize;
 
   useEffect(() => {
@@ -262,54 +263,59 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
     }
 
     const palette =
-      theme === 'dark'
+      theme === 'crimson'
         ? {
-            bg: '#140C0D',
-            panel: '#1F1113',
-            headline: '#FAF0F0',
+            panelTop: '#4C0910',
+            panelBottom: '#2B0408',
+            headline: '#FFFFFF',
             accent: '#DC2626',
-            subtext: '#E5C7C7',
-            footerBg: '#7F1D1D',
+            accentDark: '#991B1B',
+            creditText: '#FDE047',
+            footerLeft: '#2B0408',
+            footerMid: '#991B1B',
+            footerRight: '#DC2626',
             footerText: '#FFFFFF',
-            border: '#4B2328',
+            watermarkAlpha: 0.08,
           }
         : theme === 'light'
         ? {
-            bg: '#FFFDFD',
-            panel: '#FFFFFF',
+            panelTop: '#FFFDFD',
+            panelBottom: '#FDF2F2',
             headline: '#1A1111',
             accent: '#B91C1C',
-            subtext: '#4E3B3B',
-            footerBg: '#991B1B',
+            accentDark: '#7F1D1D',
+            creditText: '#7F1D1D',
+            footerLeft: '#7F1D1D',
+            footerMid: '#991B1B',
+            footerRight: '#DC2626',
             footerText: '#FFFFFF',
-            border: '#E5BABA',
+            watermarkAlpha: 0.06,
           }
         : {
-            bg: '#7F1D1D',
-            panel: '#FFFDFD',
-            headline: '#7F1D1D',
-            accent: '#B91C1C',
-            subtext: '#4E3B3B',
-            footerBg: '#991B1B',
+            panelTop: '#061B38',
+            panelBottom: '#041227',
+            headline: '#FFFFFF',
+            accent: '#C8102E',
+            accentDark: '#991B1B',
+            creditText: '#FACC15',
+            footerLeft: '#1A1A36',
+            footerMid: '#88132B',
+            footerRight: '#D3122A',
             footerText: '#FFFFFF',
-            border: '#F1D2D2',
+            watermarkAlpha: 0.07,
           };
 
-    // 1. Canvas Background
-    ctx.fillStyle = palette.bg;
-    ctx.fillRect(0, 0, width, height);
+    // Layout geometry matching edge-to-edge TV broadcast photocard
+    const photoHeight = aspect === 'square' ? 600 : 760;
+    const footerHeight = 68;
+    const dividerHeight = 7;
+    const panelY = photoHeight;
+    const panelHeight = height - panelY - footerHeight;
 
-    // Layout geometry
-    const margin = 44;
-    const photoHeight = aspect === 'square' ? 545 : 700;
-    const photoWidth = width - margin * 2;
-    const photoX = margin;
-    const photoY = margin;
-
-    // 2. Photo Box with Subtle Frame
+    // 1. Edge-to-edge Full-Bleed Top Photograph
     ctx.save();
-    ctx.fillStyle = '#E5E7EB';
-    ctx.fillRect(photoX, photoY, photoWidth, photoHeight);
+    ctx.fillStyle = '#1E293B';
+    ctx.fillRect(0, 0, width, photoHeight);
 
     if (imageUrl) {
       try {
@@ -320,162 +326,317 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           throw new Error('Media image not found');
         }
         const photoImg = await loadImage(effectiveSrc);
-        drawCoverImage(ctx, photoImg, photoX, photoY, photoWidth, photoHeight);
+        drawCoverImage(ctx, photoImg, 0, 0, width, photoHeight);
       } catch {
-        // Fallback neutral surface if remote image blocks CORS
-        ctx.fillStyle = '#292524';
-        ctx.fillRect(photoX, photoY, photoWidth, photoHeight);
-        ctx.fillStyle = '#E7E5E4';
+        ctx.fillStyle = '#1E293B';
+        ctx.fillRect(0, 0, width, photoHeight);
+        ctx.fillStyle = '#E2E8F0';
         ctx.font = '600 26px "Hind Siliguri", sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(
           'ছবি লোড হয়নি — ডিভাইস থেকে ছবি আপলোড করুন',
           width / 2,
-          photoY + photoHeight / 2
+          photoHeight / 2
         );
         ctx.textAlign = 'left';
       }
     }
 
-    // Subtle dark gradient at bottom of photo for visual depth
-    const photoGrad = ctx.createLinearGradient(
+    // Subtle top-right & bottom dark vignette for crisp logo/badge readability
+    const topVignette = ctx.createLinearGradient(0, 0, 0, 140);
+    topVignette.addColorStop(0, 'rgba(0, 0, 0, 0.42)');
+    topVignette.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = topVignette;
+    ctx.fillRect(0, 0, width, 140);
+
+    const bottomVignette = ctx.createLinearGradient(
       0,
-      photoY + photoHeight - 130,
+      photoHeight - 110,
       0,
-      photoY + photoHeight
+      photoHeight
     );
-    photoGrad.addColorStop(0, 'rgba(0,0,0,0)');
-    photoGrad.addColorStop(1, 'rgba(0,0,0,0.48)');
-    ctx.fillStyle = photoGrad;
-    ctx.fillRect(photoX, photoY + photoHeight - 130, photoWidth, 130);
-
-    // Outer hairline around photo
-    ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 3;
-    ctx.strokeRect(photoX, photoY, photoWidth, photoHeight);
+    bottomVignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    bottomVignette.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+    ctx.fillStyle = bottomVignette;
+    ctx.fillRect(0, photoHeight - 110, width, 110);
     ctx.restore();
 
-    // 3. Category Badge (Sharp Editorial Ribbon at Bottom-Left of Photo)
-    ctx.save();
-    ctx.font = '700 24px "Hind Siliguri", sans-serif';
-    const catText = categoryLabel.trim() || 'বাংলাদেশ';
-    const catWidth = ctx.measureText(catText).width + 44;
-    const catX = photoX + 24;
-    const catY = photoY + photoHeight - 66;
-    ctx.fillStyle = palette.accent;
-    ctx.fillRect(catX, catY, catWidth, 44);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(catText, catX + 22, catY + 23);
-    ctx.restore();
-
-    // 4. Floating Circular Logo Emblem Overlapping Photo & Headline Card
-    const cardY = photoY + photoHeight + 18;
-    const footerHeight = 84;
-    const cardHeight = height - cardY - footerHeight - 24;
-
-    ctx.fillStyle = palette.panel;
-    ctx.fillRect(margin, cardY, photoWidth, cardHeight);
-    ctx.strokeStyle = palette.border;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(margin, cardY, photoWidth, cardHeight);
-
-    // Draw Circular Logo at top-right overlapping photo border
-    const logoRadius = 64;
-    const logoCenterX = width - margin - logoRadius - 22;
-    const logoCenterY = photoY + photoHeight + 4;
-
-    try {
-      const logoImg = await loadImage(LOGO_URL);
+    // 2. Top-Left Category Tag (when selected)
+    const catText = categoryLabel.trim();
+    if (catText && catText !== 'সর্বশেষ') {
       ctx.save();
+      ctx.font = '700 23px "Hind Siliguri", sans-serif';
+      const padX = 20;
+      const boxW = ctx.measureText(catText).width + padX * 2;
+      const boxH = 42;
+      ctx.fillStyle = palette.accent;
+      ctx.fillRect(28, 28, boxW, boxH);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(catText, 28 + padX, 28 + boxH / 2 + 1);
+      ctx.restore();
+    }
+
+    // 3. Top-Right Brand Mark (Circular Emblem + গনকথা.কম Wordmark)
+    let loadedLogoImg: HTMLImageElement | null = null;
+    try {
+      loadedLogoImg = await loadImage(LOGO_URL);
+      ctx.save();
+      const logoRadius = 40;
+      const logoCenterX = width - 84;
+      const logoCenterY = 66;
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+      ctx.shadowBlur = 12;
+      ctx.shadowOffsetY = 3;
+
       ctx.beginPath();
-      ctx.arc(logoCenterX, logoCenterY, logoRadius + 5, 0, Math.PI * 2);
+      ctx.arc(logoCenterX, logoCenterY, logoRadius + 3, 0, Math.PI * 2);
       ctx.fillStyle = '#FFFFFF';
       ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = palette.accent;
-      ctx.stroke();
 
+      ctx.shadowColor = 'transparent';
       ctx.beginPath();
       ctx.arc(logoCenterX, logoCenterY, logoRadius, 0, Math.PI * 2);
       ctx.clip();
       ctx.drawImage(
-        logoImg,
+        loadedLogoImg,
         logoCenterX - logoRadius,
         logoCenterY - logoRadius,
         logoRadius * 2,
         logoRadius * 2
       );
       ctx.restore();
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 8;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 21px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('গনকথা.কম', logoCenterX, logoCenterY + logoRadius + 9);
+      ctx.restore();
     } catch {
-      // Ignore if logo fails
+      // Ignore if logo fails to load
     }
 
-    // 5. Editorial Date & Brand Kicker inside Headline Card
-    const textPaddingX = 36;
-    const textStartX = margin + textPaddingX;
-    let cursorY = cardY + 46;
-
-    ctx.fillStyle = palette.accent;
-    ctx.font = '700 22px "Hind Siliguri", sans-serif';
-    ctx.textBaseline = 'alphabetic';
-    const cleanDate = dateLabel.split('·')[0]?.trim() || dateLabel;
-    ctx.fillText(`গনকথা.কম  ·  ${cleanDate}`, textStartX, cursorY);
-
-    // 6. Main Bengali Headline
-    cursorY += 58;
-    const maxTextWidth = photoWidth - textPaddingX * 2;
-    const fontSize = activeHeadlineSize;
-    const lineHeight = Math.round(fontSize * 1.42);
-    const cardBottomTextY = cardY + cardHeight - 28;
-    const availableHeadlineHeight = Math.max(
-      lineHeight,
-      cardBottomTextY - 36 - cursorY
+    // 4. Lower Broadcast Headline Panel with Soft Logo Watermark
+    const panelGrad = ctx.createLinearGradient(
+      0,
+      panelY,
+      0,
+      panelY + panelHeight
     );
+    panelGrad.addColorStop(0, palette.panelTop);
+    panelGrad.addColorStop(1, palette.panelBottom);
+    ctx.fillStyle = panelGrad;
+    ctx.fillRect(0, panelY, width, panelHeight);
+
+    if (loadedLogoImg) {
+      ctx.save();
+      ctx.globalAlpha = palette.watermarkAlpha;
+      const wmSize = Math.min(panelHeight * 0.92, 370);
+      const wmX = (width - wmSize) / 2;
+      const wmY = panelY + (panelHeight - wmSize) / 2 + 8;
+      ctx.beginPath();
+      ctx.arc(
+        width / 2,
+        panelY + panelHeight / 2 + 8,
+        wmSize / 2,
+        0,
+        Math.PI * 2
+      );
+      ctx.clip();
+      ctx.drawImage(loadedLogoImg, wmX, wmY, wmSize, wmSize);
+      ctx.restore();
+    }
+
+    // 5. Full-Width Crimson Divider Line + Centered "| বিস্তারিত কমেন্টে > |" Tab
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(0, photoHeight - Math.floor(dividerHeight / 2), width, dividerHeight);
+
+    ctx.save();
+    const tabH = 42;
+    const tabY = photoHeight - tabH / 2;
+    const leftText = '| বিস্তারিত কমেন্টে';
+    ctx.font = '600 21px "Hind Siliguri", sans-serif';
+    const leftW = ctx.measureText(leftText).width + 32;
+    const rightW = 46;
+    const totalTabW = leftW + rightW;
+    const tabX = (width - totalTabW) / 2;
+
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 10;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = palette.accent;
+    ctx.fillRect(tabX, tabY, leftW, tabH);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(tabX + leftW, tabY, rightW, tabH);
+
+    ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tabX, tabY, totalTabW, tabH);
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(leftText, tabX + leftW / 2, tabY + tabH / 2 + 1);
+
+    // Draw crisp chevron >| inside right white box
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const cx = tabX + leftW + rightW / 2 - 4;
+    const cy = tabY + tabH / 2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 5, cy - 7);
+    ctx.lineTo(cx + 4, cy);
+    ctx.lineTo(cx - 5, cy + 7);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(cx + 10, cy - 9);
+    ctx.lineTo(cx + 10, cy + 9);
+    ctx.stroke();
+    ctx.restore();
+
+    // 6. Top-Right Photo Credit below Divider (like "ছবি: ইন্ডিপেনডেন্ট")
+    const creditClean = photoCredit.trim();
+    if (creditClean) {
+      ctx.save();
+      ctx.fillStyle = palette.creditText;
+      ctx.font = '600 18px "Hind Siliguri", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'top';
+      ctx.fillText(creditClean, width - 28, panelY + 18);
+      ctx.restore();
+    }
+
+    // 7. Bold Centered Bengali Headline inside Lower Panel
+    ctx.save();
+    const maxTextWidth = width - 110;
+    const fontSize = activeHeadlineSize;
+    const lineHeight = Math.round(fontSize * 1.38);
+    const headlineZoneTop = panelY + 56;
+    const headlineZoneBottom = panelY + panelHeight - 24;
+    const availableHeight = Math.max(lineHeight, headlineZoneBottom - headlineZoneTop);
     const maxLines = Math.max(
       2,
-      Math.floor(availableHeadlineHeight / lineHeight) + 1
+      Math.min(4, Math.floor(availableHeight / lineHeight))
     );
 
     ctx.fillStyle = palette.headline;
-    ctx.font = `800 ${fontSize}px "Noto Serif Bengali", Georgia, serif`;
+    ctx.font = `800 ${fontSize}px "Noto Serif Bengali", "Hind Siliguri", serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
     const lines = wrapTextLines(ctx, headline, maxTextWidth, maxLines);
 
+    const totalBlockHeight = lines.length * lineHeight;
+    const firstBaselineY =
+      headlineZoneTop +
+      (availableHeight - totalBlockHeight) / 2 +
+      fontSize * 0.88;
+
     lines.forEach((line, idx) => {
-      ctx.fillText(line, textStartX, cursorY + idx * lineHeight);
+      ctx.fillText(line, width / 2, firstBaselineY + idx * lineHeight);
     });
+    ctx.restore();
 
-    // Subtle Bottom Editorial Note inside Card
-    ctx.fillStyle = palette.subtext;
-    ctx.font = '600 21px "Hind Siliguri", sans-serif';
-    ctx.fillText(
-      'বিস্তারিত পড়তে ভিজিট করুন: www.gonokotha.com',
-      textStartX,
-      cardBottomTextY
-    );
-
-    // 7. Bottom Masthead Footer Strip
+    // 8. Bottom Gradient Footer Bar (Date left · Social Handle center · Domain right)
     const footerY = height - footerHeight;
-    ctx.fillStyle = palette.footerBg;
+    const footerGrad = ctx.createLinearGradient(0, footerY, width, footerY);
+    footerGrad.addColorStop(0, palette.footerLeft);
+    footerGrad.addColorStop(0.45, palette.footerMid);
+    footerGrad.addColorStop(1, palette.footerRight);
+    ctx.fillStyle = footerGrad;
     ctx.fillRect(0, footerY, width, footerHeight);
 
-    ctx.fillStyle = palette.footerText;
-    ctx.font = '700 25px "Hind Siliguri", sans-serif';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(
-      'গনকথা.কম  |  সত্যের কথা সবার আগে',
-      margin,
-      footerY + footerHeight / 2
-    );
+    // Subtle top hairline on footer
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.fillRect(0, footerY, width, 1.5);
 
-    ctx.font = '500 21px "Hind Siliguri", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(
-      'বিস্তারিত সংবাদ প্রথম কমেন্টে',
-      width - margin,
-      footerY + footerHeight / 2
-    );
+    const footerMidY = footerY + footerHeight / 2;
+
+    // Left: Date (with Bengali Day & Date)
+    ctx.save();
+    ctx.fillStyle = palette.footerText;
+    ctx.font = '500 20px "Hind Siliguri", sans-serif';
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const cleanDate = dateLabel.split('·')[0]?.trim() || dateLabel;
+    ctx.fillText(cleanDate, 28, footerMidY + 1);
+    ctx.restore();
+
+    // Center: Social Badges + /গনকথা.কম
+    ctx.save();
+    const handleText = '/gonokotha.com';
+    ctx.font = '600 21px "Hind Siliguri", sans-serif';
+    const handleWidth = ctx.measureText(handleText).width;
+    const badgeCount = 3;
+    const badgeRadius = 12;
+    const badgeGap = 6;
+    const badgesWidth =
+      badgeCount * (badgeRadius * 2) + (badgeCount - 1) * badgeGap;
+    const groupWidth = badgesWidth + 10 + handleWidth;
+    let cursorX = width / 2 - groupWidth / 2 + 20;
+
+    // Badge 1: Facebook 'f'
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cursorX + badgeRadius, footerMidY, badgeRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = palette.footerMid;
+    ctx.font = '800 17px Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('f', cursorX + badgeRadius, footerMidY + 1);
+    cursorX += badgeRadius * 2 + badgeGap;
+
+    // Badge 2: YouTube play triangle
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cursorX + badgeRadius, footerMidY, badgeRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = palette.footerMid;
+    ctx.beginPath();
+    ctx.moveTo(cursorX + badgeRadius - 3, footerMidY - 5);
+    ctx.lineTo(cursorX + badgeRadius + 6, footerMidY);
+    ctx.lineTo(cursorX + badgeRadius - 3, footerMidY + 5);
+    ctx.closePath();
+    ctx.fill();
+    cursorX += badgeRadius * 2 + badgeGap;
+
+    // Badge 3: Web / Share globe ring
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cursorX + badgeRadius, footerMidY, badgeRadius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = palette.footerMid;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(cursorX + badgeRadius, footerMidY, 6, 0, Math.PI * 2);
+    ctx.stroke();
+    cursorX += badgeRadius * 2 + 10;
+
+    ctx.fillStyle = palette.footerText;
+    ctx.font = '600 21px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(handleText, cursorX, footerMidY + 1);
+    ctx.restore();
+
+    // Right: Website Domain
+    ctx.save();
+    ctx.fillStyle = palette.footerText;
+    ctx.font = '700 21px "Hind Siliguri", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('www.gonokotha.com', width - 28, footerMidY + 1);
+    ctx.restore();
 
     setIsRendering(false);
   }, [
@@ -485,6 +646,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
     dateLabel,
     headline,
     imageUrl,
+    photoCredit,
     theme,
   ]);
 
@@ -678,9 +840,9 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
             <div className="flex gap-1 p-1 bg-[#FCE8E8] dark:bg-[#291518] rounded-sm">
               {(
                 [
-                  { id: 'classic', label: 'লাল ক্লাসিক' },
+                  { id: 'classic', label: 'নেভি-লাল' },
+                  { id: 'crimson', label: 'গাঢ় লাল' },
                   { id: 'light', label: 'সাদা' },
-                  { id: 'dark', label: 'ডার্ক' },
                 ] as const
               ).map((t) => (
                 <button
@@ -786,21 +948,40 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           </div>
         </div>
 
-        {/* Headline */}
-        <div>
-          <label
-            htmlFor="pc-headline"
-            className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
-          >
-            ফটোকার্ড শিরোনাম
-          </label>
-          <textarea
-            id="pc-headline"
-            rows={3}
-            value={headline}
-            onChange={(e) => setHeadline(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
-          />
+        {/* Headline & Photo Credit */}
+        <div className="space-y-3">
+          <div>
+            <label
+              htmlFor="pc-headline"
+              className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+            >
+              ফটোকার্ড শিরোনাম
+            </label>
+            <textarea
+              id="pc-headline"
+              rows={3}
+              value={headline}
+              onChange={(e) => setHeadline(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="pc-credit"
+              className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1"
+            >
+              ছবির ক্রেডিট (ঐচ্ছিক)
+            </label>
+            <input
+              id="pc-credit"
+              type="text"
+              value={photoCredit}
+              onChange={(e) => setPhotoCredit(e.target.value)}
+              placeholder="ছবি: গনকথা"
+              className="w-full px-3 py-1.5 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+            />
+          </div>
         </div>
 
         {/* Headline Font Size Control */}
@@ -873,9 +1054,9 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
 
           <div className="flex items-center gap-1.5">
             {[
-              { label: 'ছোট', size: 34 },
+              { label: 'ছোট', size: 38 },
               { label: 'মাঝারি', size: defaultHeadlineSize },
-              { label: 'বড়', size: 62 },
+              { label: 'বড়', size: 68 },
             ].map((preset) => {
               const isSelected = activeHeadlineSize === preset.size;
               return (
