@@ -728,24 +728,24 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Left 5 Cols: Photocard Controls */}
-      <div className="lg:col-span-5 p-6 bg-white dark:bg-[#1A0F11] border border-[#F1D2D2] dark:border-[#422024] rounded-sm space-y-5">
-        <div className="pb-3 border-b border-[#F1D2D2] dark:border-[#422024]">
-          <h2 className="font-serif text-xl font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+      <div className="lg:col-span-5 p-6 bg-[#FAF8F3] dark:bg-[#1A1917] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm space-y-5">
+        <div className="pb-3 border-b border-[#DDD8CC] dark:border-[#2C2A25]">
+          <h2 className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]">
             ফেসবুক ফটোকার্ড স্টুডিও
           </h2>
-          <p className="text-xs text-[#5E4B4B] dark:text-[#C7A9A9] mt-1">
+          <p className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1">
             ফটোকার্ড সাজিয়ে PNG ডাউনলোড করুন এবং ফেসবুক পেজে পোস্ট করুন।
           </p>
         </div>
 
         {/* Auto-fill from Any Category & Published News */}
         {articles.length > 0 && (
-          <div className="p-3.5 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm space-y-3">
+          <div className="p-3.5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+              <span className="text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]">
                 সংবাদ থেকে অটো পূরণ
               </span>
-              <span className="text-[11px] text-[#B91C1C] dark:text-[#F87171] font-medium">
+              <span className="text-[11px] text-[#991B1B] dark:text-[#F87171] font-medium">
                 সব বিভাগ ({toBengaliDigits(filteredArticles.length)}টি)
               </span>
             </div>
@@ -754,7 +754,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               <div>
                 <label
                   htmlFor="pc-picker-category"
-                  className="block text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] mb-1"
+                  className="block text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E] mb-1"
                 >
                   বিভাগ অনুযায়ী খুঁজুন
                 </label>
@@ -764,7 +764,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                   onChange={(e) =>
                     handlePickerCategoryChange(e.target.value as CategoryId)
                   }
-                  className="w-full px-2.5 py-2 text-xs bg-white dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                 >
                   <option value="all">সব বিভাগ</option>
                   {CATEGORIES.filter((c) => c.id !== 'all').map((cat) => (
@@ -778,7 +778,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               <div>
                 <label
                   htmlFor="pc-picker-article"
-                  className="block text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] mb-1"
+                  className="block text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E] mb-1"
                 >
                   খবর বাছাই (অটো সেট হবে)
                 </label>
@@ -786,7 +786,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                   id="pc-picker-article"
                   value={selectedArticleId}
                   onChange={(e) => handlePickerArticleChange(e.target.value)}
-                  className="w-full px-2.5 py-2 text-xs bg-white dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                  className="w-full px-2.5 py-2 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                 >
                   <option value="">-- সংবাদ নির্বাচন করুন --</option>
                   {filteredArticles.map((art) => (
@@ -804,17 +804,17 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
         {/* Aspect Ratio & Theme */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <span className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5">
+            <span className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5">
               ফটোকার্ড মাপ
             </span>
-            <div className="flex gap-1 p-1 bg-[#FCE8E8] dark:bg-[#291518] rounded-sm">
+            <div className="flex gap-1 p-1 bg-[#E7E3D8] dark:bg-[#262420] rounded-sm">
               <button
                 type="button"
                 onClick={() => setAspect('square')}
                 className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-xs cursor-pointer whitespace-nowrap transition-colors ${
                   aspect === 'square'
-                    ? 'bg-[#B91C1C] text-white shadow-xs'
-                    : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                    ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                    : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
                 }`}
               >
                 ১:১ বর্গাকার
@@ -824,8 +824,8 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                 onClick={() => setAspect('portrait')}
                 className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-xs cursor-pointer whitespace-nowrap transition-colors ${
                   aspect === 'portrait'
-                    ? 'bg-[#B91C1C] text-white shadow-xs'
-                    : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                    ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                    : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
                 }`}
               >
                 ৪:৫ লম্বাটে
@@ -834,10 +834,10 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           </div>
 
           <div>
-            <span className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5">
+            <span className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5">
               ডিজাইন থিম
             </span>
-            <div className="flex gap-1 p-1 bg-[#FCE8E8] dark:bg-[#291518] rounded-sm">
+            <div className="flex gap-1 p-1 bg-[#E7E3D8] dark:bg-[#262420] rounded-sm">
               {(
                 [
                   { id: 'classic', label: 'নেভি-লাল' },
@@ -851,8 +851,8 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                   onClick={() => setTheme(t.id)}
                   className={`flex-1 py-1.5 px-2 text-xs font-medium rounded-xs cursor-pointer whitespace-nowrap transition-colors ${
                     theme === t.id
-                      ? 'bg-[#B91C1C] text-white shadow-xs'
-                      : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                      ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                      : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
                   }`}
                 >
                   {t.label}
@@ -867,7 +867,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           <div>
             <label
               htmlFor="pc-category"
-              className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+              className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
             >
               কার্ডের বিভাগ ব্যাজ
             </label>
@@ -887,7 +887,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                   setCategoryLabel(e.target.value);
                 }
               }}
-              className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+              className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
             >
               {PHOTOCARD_CATEGORY_LABELS.map((label) => (
                 <option key={label} value={label}>
@@ -904,7 +904,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                 value={categoryLabel}
                 onChange={(e) => setCategoryLabel(e.target.value)}
                 placeholder="বিভাগের নাম লিখুন..."
-                className="mt-2 w-full px-3 py-1.5 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                className="mt-2 w-full px-3 py-1.5 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
               />
             )}
           </div>
@@ -913,7 +913,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <label
                 htmlFor="pc-date"
-                className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]"
+                className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]"
               >
                 দিন ও তারিখ
               </label>
@@ -928,7 +928,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                     setAutoDate(true);
                     setDateLabel(formatBengaliDayAndDate());
                   }}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B91C1C] dark:text-[#F87171] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#991B1B] dark:text-[#F87171] hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>অটো দিন ও তারিখ</span>
@@ -943,7 +943,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                 setAutoDate(false);
                 setDateLabel(e.target.value);
               }}
-              className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+              className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
             />
           </div>
         </div>
@@ -953,7 +953,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           <div>
             <label
               htmlFor="pc-headline"
-              className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+              className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
             >
               ফটোকার্ড শিরোনাম
             </label>
@@ -962,14 +962,14 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               rows={3}
               value={headline}
               onChange={(e) => setHeadline(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
             />
           </div>
 
           <div>
             <label
               htmlFor="pc-credit"
-              className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1"
+              className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1"
             >
               ছবির ক্রেডিট (ঐচ্ছিক)
             </label>
@@ -979,29 +979,29 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               value={photoCredit}
               onChange={(e) => setPhotoCredit(e.target.value)}
               placeholder="ছবি: গনকথা"
-              className="w-full px-3 py-1.5 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+              className="w-full px-3 py-1.5 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
             />
           </div>
         </div>
 
         {/* Headline Font Size Control */}
-        <div className="p-3.5 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm space-y-2.5">
+        <div className="p-3.5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="pc-font-size"
-              className="text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]"
+              className="text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]"
             >
               লেখার আকার (ছোট–বড়)
             </label>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold text-[#B91C1C] dark:text-[#F87171] tabular-nums">
+              <span className="text-xs font-semibold text-[#991B1B] dark:text-[#F87171] tabular-nums">
                 {toBengaliDigits(activeHeadlineSize)} px
               </span>
               {customHeadlineSize !== null && (
                 <button
                   type="button"
                   onClick={() => setCustomHeadlineSize(null)}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0] cursor-pointer"
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB] cursor-pointer"
                   title="ডিফল্ট আকারে ফিরে যান"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -1021,7 +1021,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               }
               disabled={activeHeadlineSize <= MIN_HEADLINE_SIZE}
               aria-label="লেখা ছোট করুন"
-              className="p-1.5 border border-[#E5BABA] dark:border-[#4B2328] bg-white dark:bg-[#140C0D] text-[#1A1111] dark:text-[#FAF0F0] rounded-sm hover:bg-[#FCE8E8] dark:hover:bg-[#291518] disabled:opacity-40 cursor-pointer"
+              className="p-1.5 border border-[#C9C3B5] dark:border-[#3A3730] bg-[#FFFDF9] dark:bg-[#121211] text-[#111110] dark:text-[#F2F0EB] rounded-sm hover:bg-[#E7E3D8] dark:hover:bg-[#262420] disabled:opacity-40 cursor-pointer"
             >
               <Minus className="w-3.5 h-3.5" />
             </button>
@@ -1034,7 +1034,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               step={2}
               value={activeHeadlineSize}
               onChange={(e) => setCustomHeadlineSize(Number(e.target.value))}
-              className="flex-1 accent-[#B91C1C] cursor-pointer"
+              className="flex-1 accent-[#991B1B] cursor-pointer"
             />
 
             <button
@@ -1046,7 +1046,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
               }
               disabled={activeHeadlineSize >= MAX_HEADLINE_SIZE}
               aria-label="লেখা বড় করুন"
-              className="p-1.5 border border-[#E5BABA] dark:border-[#4B2328] bg-white dark:bg-[#140C0D] text-[#1A1111] dark:text-[#FAF0F0] rounded-sm hover:bg-[#FCE8E8] dark:hover:bg-[#291518] disabled:opacity-40 cursor-pointer"
+              className="p-1.5 border border-[#C9C3B5] dark:border-[#3A3730] bg-[#FFFDF9] dark:bg-[#121211] text-[#111110] dark:text-[#F2F0EB] rounded-sm hover:bg-[#E7E3D8] dark:hover:bg-[#262420] disabled:opacity-40 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>
@@ -1070,8 +1070,8 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
                   }
                   className={`flex-1 py-1 px-2 text-[11px] font-medium rounded-xs border transition-colors cursor-pointer whitespace-nowrap ${
                     isSelected
-                      ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                      : 'bg-white dark:bg-[#140C0D] border-[#F1D2D2] dark:border-[#422024] text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                      ? 'bg-[#111110] border-[#111110] text-white dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110]'
+                      : 'bg-[#FFFDF9] dark:bg-[#121211] border-[#DDD8CC] dark:border-[#2C2A25] text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
                   }`}
                 >
                   {preset.label}
@@ -1083,7 +1083,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
 
         {/* Image Selection for Photocard */}
         <div className="space-y-2.5">
-          <span className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+          <span className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]">
             ফটোকার্ডের ছবি
           </span>
           <div className="flex flex-wrap items-center gap-2">
@@ -1097,7 +1097,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
             />
             <label
               htmlFor="pc-file-input"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#B91C1C] hover:bg-[#991B1B] text-white rounded-sm transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white rounded-sm transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>ডিভাইস থেকে ছবি নিন</span>
@@ -1105,7 +1105,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
             <button
               type="button"
               onClick={() => void drawPhotocard()}
-              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-[#E5BABA] dark:border-[#4B2328] text-[#1A1111] dark:text-[#FAF0F0] rounded-sm hover:bg-[#FDF2F2] dark:hover:bg-[#291518] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border border-[#C9C3B5] dark:border-[#3A3730] text-[#111110] dark:text-[#F2F0EB] rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] cursor-pointer"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>রিফ্রেশ</span>
@@ -1121,23 +1121,23 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
             }
             onChange={(e) => setImageUrl(e.target.value)}
             placeholder="অথবা ছবির লিংক (/uploads/... বা https://...)"
-            className="w-full px-3 py-2 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+            className="w-full px-3 py-2 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
           />
         </div>
 
         {renderError && (
-          <p className="text-xs text-[#B91C1C] dark:text-[#F87171]">
+          <p className="text-xs text-[#991B1B] dark:text-[#F87171]">
             {renderError}
           </p>
         )}
 
         {/* Export Actions */}
-        <div className="pt-3 border-t border-[#F1D2D2] dark:border-[#422024] flex flex-col sm:flex-row gap-2.5">
+        <div className="pt-3 border-t border-[#DDD8CC] dark:border-[#2C2A25] flex flex-col sm:flex-row gap-2.5">
           <button
             type="button"
             onClick={handleDownloadPng}
             disabled={isRendering}
-            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
           >
             <Download className="w-4 h-4" />
             <span>ফটোকার্ড ডাউনলোড (PNG)</span>
@@ -1146,7 +1146,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
           <button
             type="button"
             onClick={handleCopyFacebookCaption}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#B91C1C] dark:border-[#F87171] text-[#B91C1C] dark:text-[#FCA5A5] text-xs font-semibold rounded-sm hover:bg-[#FDF2F2] dark:hover:bg-[#291518] transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 border border-[#111110] dark:border-[#D6D3CD] text-[#111110] dark:text-[#F2F0EB] text-xs font-semibold rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] transition-colors cursor-pointer whitespace-nowrap"
           >
             {copiedCaption ? (
               <>
@@ -1164,14 +1164,14 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
       </div>
 
       {/* Right 7 Cols: Live High-Res Preview */}
-      <div className="lg:col-span-7 p-5 sm:p-6 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm">
-        <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5BABA] dark:border-[#4B2328]">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
-            <ImageIcon className="w-4 h-4 text-[#B91C1C] dark:text-[#F87171]" />
+      <div className="lg:col-span-7 p-5 sm:p-6 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm">
+        <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#C9C3B5] dark:border-[#3A3730]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]">
+            <ImageIcon className="w-4 h-4 text-[#991B1B] dark:text-[#F87171]" />
             <span>লাইভ প্রিভিউ ({aspect === 'square' ? '১০৮০×১০৮০' : '১০৮০×১৩৫০'} px)</span>
           </div>
           {isRendering && (
-            <span className="text-xs text-[#5E4B4B] dark:text-[#C7A9A9]">
+            <span className="text-xs text-[#57534E] dark:text-[#A8A29E]">
               তৈরি হচ্ছে...
             </span>
           )}
@@ -1180,7 +1180,7 @@ export const PhotocardStudio: React.FC<PhotocardStudioProps> = ({
         <div className="w-full max-w-[540px] mx-auto">
           <canvas
             ref={canvasRef}
-            className="w-full h-auto block rounded-sm shadow-md border border-[#E5BABA] dark:border-[#422024]"
+            className="w-full h-auto block rounded-sm shadow-md border border-[#C9C3B5] dark:border-[#3A3730]"
           />
         </div>
       </div>

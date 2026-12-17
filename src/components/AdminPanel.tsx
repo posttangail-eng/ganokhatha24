@@ -512,33 +512,33 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   return (
     <section className="py-8 pb-20">
-      <div className="border-b border-[#F1D2D2] dark:border-[#422024] pb-4 mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="border-b-2 border-[#111110] dark:border-[#3A3730] pb-4 mb-8 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#1A1111] dark:text-[#FAF0F0] hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#111110] dark:text-[#F2F0EB] hover:text-[#991B1B] dark:hover:text-[#F87171] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>প্রচ্ছদে ফিরে যান</span>
           </button>
-          <span className="text-[#E5BABA] dark:text-[#4B2328]" aria-hidden="true">
+          <span className="text-[#C9C3B5] dark:text-[#3A3730]" aria-hidden="true">
             |
           </span>
-          <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+          <h1 className="font-serif text-xl sm:text-2xl font-bold text-[#111110] dark:text-[#F2F0EB]">
             গনকথা.কম — এডমিন নিউজরুম
           </h1>
         </div>
 
         {user && (
           <div className="flex items-center gap-3 text-xs">
-            <span className="text-[#5E4B4B] dark:text-[#C7A9A9]">
+            <span className="text-[#57534E] dark:text-[#A8A29E]">
               {user.email}
             </span>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#E5BABA] dark:border-[#4B2328] rounded-sm hover:bg-[#FDF2F2] dark:hover:bg-[#291518] text-[#1A1111] dark:text-[#FAF0F0] cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] text-[#111110] dark:text-[#F2F0EB] cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>লগআউট</span>
@@ -548,43 +548,43 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       </div>
 
       {!authReady ? (
-        <div className="py-16 text-center text-sm text-[#5E4B4B] dark:text-[#C7A9A9]">
+        <div className="py-16 text-center text-sm text-[#57534E] dark:text-[#A8A29E]">
           যাচাই করা হচ্ছে...
         </div>
       ) : !user ? (
-        <div className="max-w-lg mx-auto my-8 p-8 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm text-center space-y-4">
-          <h2 className="font-serif text-2xl font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+        <div className="max-w-lg mx-auto my-8 p-8 bg-[#FAF8F3] dark:bg-[#1A1917] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm text-center space-y-4">
+          <h2 className="font-serif text-2xl font-bold text-[#111110] dark:text-[#F2F0EB]">
             এডমিন লগইন
           </h2>
-          <p className="text-sm leading-relaxed text-[#5E4B4B] dark:text-[#C7A9A9]">
+          <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
             সংবাদ প্রকাশ, ফেসবুক ফটোকার্ড তৈরি এবং cPanel-এর জন্য প্রোজেক্টের ZIP ফাইল ডাউনলোড করতে অনুমোদিত এডমিন Google অ্যাকাউন্ট ({PRIMARY_ADMIN_EMAIL}) দিয়ে লগইন করুন।
           </p>
           {feedback && (
-            <p className="text-xs text-[#B91C1C] dark:text-[#F87171]">
+            <p className="text-xs text-[#991B1B] dark:text-[#F87171]">
               {feedback.message}
             </p>
           )}
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-sm font-semibold rounded-sm transition-colors cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white text-sm font-semibold rounded-sm transition-colors cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Google দিয়ে এডমিন লগইন</span>
           </button>
         </div>
       ) : !isAdmin ? (
-        <div className="max-w-lg mx-auto my-8 p-8 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm text-center space-y-4">
-          <h2 className="font-serif text-xl font-bold text-[#B91C1C] dark:text-[#F87171]">
+        <div className="max-w-lg mx-auto my-8 p-8 bg-[#FAF8F3] dark:bg-[#1A1917] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm text-center space-y-4">
+          <h2 className="font-serif text-xl font-bold text-[#991B1B] dark:text-[#F87171]">
             অনুমোদন প্রয়োজন
           </h2>
-          <p className="text-sm leading-relaxed text-[#5E4B4B] dark:text-[#C7A9A9]">
+          <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
             আপনি বর্তমানে <strong>{user.email}</strong> হিসেবে লগইন আছেন, তবে এই অ্যাকাউন্টে এডমিন পোস্ট করার অনুমতি নেই। অনুগ্রহ করে <strong>{PRIMARY_ADMIN_EMAIL}</strong> অ্যাকাউন্ট দিয়ে লগইন করুন।
           </p>
           <button
             type="button"
             onClick={handleSignOut}
-            className="px-5 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-semibold rounded-sm cursor-pointer transition-colors"
+            className="px-5 py-2 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white text-xs font-semibold rounded-sm cursor-pointer transition-colors"
           >
             অন্য অ্যাকাউন্ট দিয়ে লগইন করুন
           </button>
@@ -593,7 +593,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         <div className="space-y-8">
           {/* Admin Workspace Segmented Switcher */}
           <div
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#FCE8E8] dark:bg-[#291518] border border-[#F1D2D2] dark:border-[#422024] rounded-sm"
+            className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#E7E3D8] dark:bg-[#262420] border border-[#DDD8CC] dark:border-[#3A3730] rounded-sm"
             role="tablist"
             aria-label="এডমিন কাজের ধাপ"
           >
@@ -604,8 +604,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               onClick={() => setActiveTab('publish')}
               className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'publish'
-                  ? 'bg-[#B91C1C] text-white shadow-xs'
-                  : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                  ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                  : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
               }`}
             >
               সংবাদ প্রকাশ ও তালিকা
@@ -632,8 +632,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               }}
               className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'photocard'
-                  ? 'bg-[#B91C1C] text-white shadow-xs'
-                  : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                  ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                  : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
               }`}
             >
               <ImageIcon className="w-3.5 h-3.5" />
@@ -646,8 +646,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               onClick={() => setActiveTab('cpanel')}
               className={`inline-flex items-center gap-1.5 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'cpanel'
-                  ? 'bg-[#B91C1C] text-white shadow-xs'
-                  : 'text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#1A1111] dark:hover:text-[#FAF0F0]'
+                  ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110] shadow-xs'
+                  : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
               }`}
             >
               <Server className="w-3.5 h-3.5" />
@@ -662,12 +662,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             />
           ) : activeTab === 'cpanel' ? (
             <div className="max-w-4xl space-y-6">
-              <div className="p-6 sm:p-8 bg-white dark:bg-[#1A0F11] border border-[#F1D2D2] dark:border-[#422024] rounded-sm space-y-6">
-                <div className="pb-4 border-b border-[#F1D2D2] dark:border-[#422024]">
-                  <h2 className="font-serif text-xl font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+              <div className="p-6 sm:p-8 bg-[#FAF8F3] dark:bg-[#1A1917] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm space-y-6">
+                <div className="pb-4 border-b border-[#DDD8CC] dark:border-[#2C2A25]">
+                  <h2 className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]">
                     Vercel ও cPanel হোস্টিং ডিপ্লয় এবং ব্যাকআপ (.zip)
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#5E4B4B] dark:text-[#C7A9A9] leading-relaxed">
+                  <p className="mt-1.5 text-sm text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
                     GitHub-এর মাধ্যমে সরাসরি Vercel-এ লাইভ করুন অথবা এক ক্লিকে সম্পূর্ণ প্রজেক্ট/বিল্ড ZIP ডাউনলোড করুন।
                   </p>
                 </div>
@@ -700,23 +700,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                  <div className="p-5 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm flex flex-col justify-between gap-4">
+                  <div className="p-5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm flex flex-col justify-between gap-4">
                     <div className="space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C] dark:text-[#F87171]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B] dark:text-[#F87171]">
                         cPanel · সরাসরি public_html-এর জন্য
                       </span>
-                      <h3 className="font-serif text-lg font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+                      <h3 className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB]">
                         cPanel রেডি বিল্ড ফাইল (.zip)
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#5E4B4B] dark:text-[#C7A9A9]">
-                        এতে বিল্ড করা সম্পূর্ণ সাইট (<code className="text-[#1A1111] dark:text-[#FAF0F0]">index.html</code>, <code className="text-[#1A1111] dark:text-[#FAF0F0]">.htaccess</code>, সব ছবি ও ডিজাইন) তৈরি অবস্থায় আছে। cPanel-এ সরাসরি <code className="text-[#1A1111] dark:text-[#FAF0F0]">public_html</code>-এ Extract করলেই লাইভ হবে।
+                      <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
+                        এতে বিল্ড করা সম্পূর্ণ সাইট (<code className="text-[#111110] dark:text-[#F2F0EB]">index.html</code>, <code className="text-[#111110] dark:text-[#F2F0EB]">.htaccess</code>, সব ছবি ও ডিজাইন) তৈরি অবস্থায় আছে। cPanel-এ সরাসরি <code className="text-[#111110] dark:text-[#F2F0EB]">public_html</code>-এ Extract করলেই লাইভ হবে।
                       </p>
                     </div>
                     <button
                       type="button"
                       disabled={downloadingZipType !== null}
                       onClick={() => handleDownloadZip('cpanel')}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       <span>
@@ -727,23 +727,23 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     </button>
                   </div>
 
-                  <div className="p-5 bg-[#FCE8E8] dark:bg-[#291518] border border-[#F1D2D2] dark:border-[#422024] rounded-sm flex flex-col justify-between gap-4">
+                  <div className="p-5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm flex flex-col justify-between gap-4">
                     <div className="space-y-2">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#B91C1C] dark:text-[#F87171]">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#991B1B] dark:text-[#F87171]">
                         Vercel / GitHub ও পূর্ণ ব্যাকআপ
                       </span>
-                      <h3 className="font-serif text-lg font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+                      <h3 className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB]">
                         সম্পূর্ণ প্রজেক্ট সোর্স কোড (.zip)
                       </h3>
-                      <p className="text-xs leading-relaxed text-[#5E4B4B] dark:text-[#C7A9A9]">
-                        এতে <code className="text-[#1A1111] dark:text-[#FAF0F0]">vercel.json</code>, <code className="text-[#1A1111] dark:text-[#FAF0F0]">src</code>, <code className="text-[#1A1111] dark:text-[#FAF0F0]">package.json</code> ও Firebase কনফিগ রয়েছে। GitHub-এ আপলোড করে Vercel-এ Import করলে স্বয়ংক্রিয়ভাবে লাইভ হবে।
+                      <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
+                        এতে <code className="text-[#111110] dark:text-[#F2F0EB]">vercel.json</code>, <code className="text-[#111110] dark:text-[#F2F0EB]">src</code>, <code className="text-[#111110] dark:text-[#F2F0EB]">package.json</code> ও Firebase কনফিগ রয়েছে। GitHub-এ আপলোড করে Vercel-এ Import করলে স্বয়ংক্রিয়ভাবে লাইভ হবে।
                       </p>
                     </div>
                     <button
                       type="button"
                       disabled={downloadingZipType !== null}
                       onClick={() => handleDownloadZip('source')}
-                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#991B1B] hover:bg-[#7F1D1D] dark:bg-[#DC2626] dark:hover:bg-[#B91C1C] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#991B1B] hover:bg-[#7F1D1D] dark:bg-[#B91C1C] dark:hover:bg-[#991B1B] disabled:opacity-60 text-white text-xs sm:text-sm font-semibold rounded-sm transition-colors cursor-pointer"
                     >
                       <Download className="w-4 h-4" />
                       <span>
@@ -755,9 +755,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-[#F1D2D2] dark:border-[#422024] grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[#5E4B4B] dark:text-[#C7A9A9] leading-relaxed">
+                <div className="pt-4 border-t border-[#DDD8CC] dark:border-[#2C2A25] grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[#57534E] dark:text-[#A8A29E] leading-relaxed">
                   <div className="space-y-2">
-                    <p className="font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+                    <p className="font-semibold text-[#111110] dark:text-[#F2F0EB]">
                       Vercel-এ লাইভ করার সহজ ৩ ধাপ:
                     </p>
                     <ol className="list-decimal list-inside space-y-1">
@@ -765,16 +765,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         উপরের <strong>সম্পূর্ণ সোর্স কোড (.zip)</strong> ডাউনলোড করে GitHub রিপোজিটরিতে আপলোড করুন (অথবা AI Studio থেকে সরাসরি GitHub-এ পুশ করুন)।
                       </li>
                       <li>
-                        <strong>vercel.com</strong>-এ লগইন করে <strong>Add New → Project</strong> থেকে রিপোজিটরিটি Import করে <strong>Deploy</strong> চাপুন (<code className="text-[#1A1111] dark:text-[#FAF0F0]">vercel.json</code> ইতিমধ্যেই প্রস্তুত আছে)।
+                        <strong>vercel.com</strong>-এ লগইন করে <strong>Add New → Project</strong> থেকে রিপোজিটরিটি Import করে <strong>Deploy</strong> চাপুন (<code className="text-[#111110] dark:text-[#F2F0EB]">vercel.json</code> ইতিমধ্যেই প্রস্তুত আছে)।
                       </li>
                       <li>
-                        লাইভ লিংক (যেমন <code className="text-[#1A1111] dark:text-[#FAF0F0]">your-site.vercel.app</code>) পাওয়ার পর <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>-এ গিয়ে ডোমেইনটি যোগ করুন।
+                        লাইভ লিংক (যেমন <code className="text-[#111110] dark:text-[#F2F0EB]">your-site.vercel.app</code>) পাওয়ার পর <strong>Firebase Console → Authentication → Settings → Authorized domains</strong>-এ গিয়ে ডোমেইনটি যোগ করুন।
                       </li>
                     </ol>
                   </div>
 
                   <div className="space-y-2">
-                    <p className="font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+                    <p className="font-semibold text-[#111110] dark:text-[#F2F0EB]">
                       cPanel-এ আপলোড করার সহজ ৩ ধাপ:
                     </p>
                     <ol className="list-decimal list-inside space-y-1">
@@ -785,7 +785,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         cPanel → <strong>File Manager → public_html</strong>-এ গিয়ে ZIP ফাইলটি Upload ও <strong>Extract</strong> করুন।
                       </li>
                       <li>
-                        Firebase Console → Authentication → Settings → Authorized domains-এ আপনার ডোমেইন (যেমন <code className="text-[#1A1111] dark:text-[#FAF0F0]">gonokotha.com</code>) যোগ করুন।
+                        Firebase Console → Authentication → Settings → Authorized domains-এ আপনার ডোমেইন (যেমন <code className="text-[#111110] dark:text-[#F2F0EB]">gonokotha.com</code>) যোগ করুন।
                       </li>
                     </ol>
                   </div>
@@ -796,16 +796,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left 7 Cols: Publish / Edit Form */}
           <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 bg-white dark:bg-[#1A0F11] border border-[#F1D2D2] dark:border-[#422024] rounded-sm">
-              <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#F1D2D2] dark:border-[#422024]">
-                <h2 className="font-serif text-xl font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+            <div className="p-6 sm:p-8 bg-[#FAF8F3] dark:bg-[#1A1917] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm">
+              <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#DDD8CC] dark:border-[#2C2A25]">
+                <h2 className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]">
                   {editingId ? 'সংবাদ সম্পাদনা করুন' : 'নতুন সংবাদ পোস্ট করুন'}
                 </h2>
                 {editingId && (
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:underline cursor-pointer"
+                    className="text-xs font-medium text-[#991B1B] dark:text-[#F87171] hover:underline cursor-pointer"
                   >
                     + নতুন পোস্ট লিখুন
                   </button>
@@ -832,7 +832,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <label
                       htmlFor="post-category"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       বিভাগ
                     </label>
@@ -845,7 +845,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           category: e.target.value as Exclude<CategoryId, 'all'>,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     >
                       {POSTABLE_CATEGORIES.map((cat) => (
                         <option key={cat.id} value={cat.id}>
@@ -858,7 +858,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <label
                       htmlFor="post-tier"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       প্রদর্শনের স্থান
                     </label>
@@ -871,7 +871,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           tier: e.target.value as NewsArticle['tier'],
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     >
                       <option value="standard">সাধারণ বিভাগীয় সংবাদ</option>
                       <option value="featured">শীর্ষ প্রতিবেদন (৩ কলাম)</option>
@@ -884,7 +884,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div>
                   <label
                     htmlFor="post-headline"
-                    className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                    className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                   >
                     শিরোনাম *
                   </label>
@@ -898,14 +898,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setForm((prev) => ({ ...prev, headline: e.target.value }))
                     }
                     placeholder="সংবাদের মূল শিরোনাম লিখুন..."
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="post-deck"
-                    className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                    className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                   >
                     সংক্ষিপ্ত সারসংক্ষেপ (ডেক) *
                   </label>
@@ -919,7 +919,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setForm((prev) => ({ ...prev, deck: e.target.value }))
                     }
                     placeholder="শিরোনামের নিচে দেখানোর জন্য ১-২ লাইনের সারসংক্ষেপ..."
-                    className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                   />
                 </div>
 
@@ -927,7 +927,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <label
                       htmlFor="post-author"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       প্রতিবেদক / লেখক
                     </label>
@@ -940,13 +940,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       onChange={(e) =>
                         setForm((prev) => ({ ...prev, author: e.target.value }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="post-role"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       পদবি / ডেস্ক
                     </label>
@@ -962,13 +962,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           authorRole: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="post-dateline"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       প্রতিবেদন স্থান
                     </label>
@@ -984,27 +984,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           dateline: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  <span className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+                  <span className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB]">
                     সংবাদের ছবি (ডিভাইস থেকে আপলোড অথবা লিংক)
                   </span>
 
                   {/* Upload from Device Box */}
-                  <div className="p-4 bg-[#FDF2F2] dark:bg-[#1F1113] border border-dashed border-[#E5BABA] dark:border-[#4B2328] rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="p-4 bg-[#EFECE4] dark:bg-[#1B1A17] border border-dashed border-[#C9C3B5] dark:border-[#3A3730] rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-sm bg-[#FCE8E8] dark:bg-[#291518] flex items-center justify-center shrink-0">
-                        <ImageIcon className="w-5 h-5 text-[#B91C1C] dark:text-[#F87171]" />
+                      <div className="w-10 h-10 rounded-sm bg-[#E7E3D8] dark:bg-[#262420] flex items-center justify-center shrink-0">
+                        <ImageIcon className="w-5 h-5 text-[#111110] dark:text-[#F2F0EB]" />
                       </div>
                       <div className="text-xs">
-                        <p className="font-semibold text-[#1A1111] dark:text-[#FAF0F0]">
+                        <p className="font-semibold text-[#111110] dark:text-[#F2F0EB]">
                           আপনার কম্পিউটার বা মোবাইল থেকে ছবি বাছাই করুন
                         </p>
-                        <p className="text-[#5E4B4B] dark:text-[#C7A9A9]">
+                        <p className="text-[#57534E] dark:text-[#A8A29E]">
                           JPG, PNG, WebP বা GIF ফরম্যাট (স্বয়ংক্রিয়ভাবে অপ্টিমাইজ হবে)
                         </p>
                       </div>
@@ -1023,8 +1023,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         htmlFor="post-image-file"
                         className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-sm transition-colors whitespace-nowrap cursor-pointer ${
                           uploadingImage
-                            ? 'bg-[#5E4B4B] text-white opacity-75 pointer-events-none'
-                            : 'bg-[#B91C1C] hover:bg-[#991B1B] text-white'
+                            ? 'bg-[#57534E] text-white opacity-75 pointer-events-none'
+                            : 'bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white'
                         }`}
                       >
                         <Upload className="w-3.5 h-3.5" />
@@ -1053,7 +1053,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             href="https://imgbb.com/"
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white font-semibold rounded-sm transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111110] hover:bg-[#991B1B] text-white font-semibold rounded-sm transition-colors"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>ImgBB-তে ছবি আপলোড করে লিংক আনুন</span>
@@ -1066,9 +1066,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {/* Live Uploaded / Selected Image Preview */}
                   {form.imageUrl && (
                     <div className="space-y-2">
-                      <div className="relative w-full max-w-sm border border-[#F1D2D2] dark:border-[#422024] rounded-sm overflow-hidden bg-[#FDF2F2] dark:bg-[#1F1113]">
+                      <div className="relative w-full max-w-sm border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm overflow-hidden bg-[#EFECE4] dark:bg-[#1B1A17]">
                         {isMediaReference(form.imageUrl) && !resolvedPreviewSrc ? (
-                          <div className="w-full h-44 flex items-center justify-center text-xs text-[#5E4B4B] dark:text-[#C7A9A9]">
+                          <div className="w-full h-44 flex items-center justify-center text-xs text-[#57534E] dark:text-[#A8A29E]">
                             ছবি লোড হচ্ছে...
                           </div>
                         ) : (
@@ -1101,7 +1101,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             setForm((prev) => ({ ...prev, imageUrl: '' }))
                           }
                           aria-label="ছবি সরান"
-                          className="absolute top-2 right-2 p-1.5 bg-[#7F1D1D]/85 hover:bg-[#7F1D1D] text-white rounded-sm cursor-pointer"
+                          className="absolute top-2 right-2 p-1.5 bg-[#111110]/85 hover:bg-[#991B1B] text-white rounded-sm cursor-pointer"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -1112,7 +1112,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         </p>
                       )}
                       {(imageUrlIssue || previewLoadError) && (
-                        <p className="text-xs text-[#B91C1C] dark:text-[#F87171] leading-relaxed">
+                        <p className="text-xs text-[#991B1B] dark:text-[#F87171] leading-relaxed">
                           {imageUrlIssue ||
                             'সতর্কতা: এই ছবির লিংকটি কাজ করছে না (মেয়াদোত্তীর্ণ বা ভুল লিংক)। উপরের "ছবি আপলোড করুন" বোতামে ট্যাপ করে আপনার ফোন/কম্পিউটার থেকে সরাসরি ছবি আপলোড করুন।'}
                         </p>
@@ -1124,7 +1124,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <label
                       htmlFor="post-image"
-                      className="block text-[11px] font-medium text-[#5E4B4B] dark:text-[#C7A9A9] mb-1"
+                      className="block text-[11px] font-medium text-[#57534E] dark:text-[#A8A29E] mb-1"
                     >
                       অথবা সরাসরি ছবির লিংক দিন / নিচের আর্কাইভ থেকে বেছে নিন
                     </label>
@@ -1144,7 +1144,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         }
                       }}
                       placeholder="https://... (যদি সরাসরি ছবি আপলোড না করেন)"
-                      className="w-full px-3.5 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3.5 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1155,7 +1155,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         onClick={() =>
                           setForm((prev) => ({ ...prev, imageUrl: preset.url }))
                         }
-                        className="px-2.5 py-1 text-[11px] bg-[#FCE8E8] dark:bg-[#291518] hover:bg-[#F5CECE] dark:hover:bg-[#3A1E22] text-[#7F1D1D] dark:text-[#FCA5A5] rounded-xs cursor-pointer whitespace-nowrap transition-colors"
+                        className="px-2.5 py-1 text-[11px] bg-[#EFECE4] dark:bg-[#262420] hover:bg-[#E7E3D8] dark:hover:bg-[#33302B] text-[#111110] dark:text-[#F2F0EB] border border-[#DDD8CC] dark:border-[#3A3730] rounded-xs cursor-pointer whitespace-nowrap transition-colors"
                       >
                         {preset.label}
                       </button>
@@ -1167,7 +1167,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <label
                       htmlFor="post-caption"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       ছবির ক্যাপশন (ঐচ্ছিক)
                     </label>
@@ -1182,13 +1182,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           imageCaption: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="post-quote"
-                      className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                      className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                     >
                       মূল উদ্ধৃতি (ঐচ্ছিক)
                     </label>
@@ -1203,7 +1203,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           pullQuote: e.target.value,
                         }))
                       }
-                      className="w-full px-3 py-2 text-sm bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="w-full px-3 py-2 text-sm bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     />
                   </div>
                 </div>
@@ -1211,7 +1211,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div>
                   <label
                     htmlFor="post-body"
-                    className="block text-xs font-semibold text-[#1A1111] dark:text-[#FAF0F0] mb-1.5"
+                    className="block text-xs font-semibold text-[#111110] dark:text-[#F2F0EB] mb-1.5"
                   >
                     বিস্তারিত সংবাদ * (প্রতিটি অনুচ্ছেদের মাঝে নতুন লাইন দিন)
                   </label>
@@ -1224,13 +1224,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       setForm((prev) => ({ ...prev, bodyText: e.target.value }))
                     }
                     placeholder="এখানে বিস্তারিত সংবাদ লিখুন..."
-                    className="w-full px-3.5 py-2.5 text-sm leading-relaxed bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                    className="w-full px-3.5 py-2.5 text-sm leading-relaxed bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                   />
                 </div>
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#F1D2D2] dark:border-[#422024]">
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#DDD8CC] dark:border-[#2C2A25]">
                   <div className="flex flex-wrap items-center gap-5">
-                    <label className="inline-flex items-center gap-2 text-xs font-medium text-[#1A1111] dark:text-[#FAF0F0] cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-[#111110] dark:text-[#F2F0EB] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={form.isBreaking}
@@ -1240,7 +1240,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             isBreaking: e.target.checked,
                           }))
                         }
-                        className="accent-[#B91C1C]"
+                        className="accent-[#991B1B]"
                       />
                       <span>শিরোনাম স্লাইডারে দেখান</span>
                     </label>
@@ -1254,7 +1254,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           status: e.target.value as 'published' | 'draft',
                         }))
                       }
-                      className="px-2.5 py-1.5 text-xs bg-[#FFFDFD] dark:bg-[#140C0D] border border-[#E5BABA] dark:border-[#4B2328] rounded-sm text-[#1A1111] dark:text-[#FAF0F0]"
+                      className="px-2.5 py-1.5 text-xs bg-[#FFFDF9] dark:bg-[#121211] border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm text-[#111110] dark:text-[#F2F0EB]"
                     >
                       <option value="published">সরাসরি প্রকাশ (Published)</option>
                       <option value="draft">খসড়া (Draft)</option>
@@ -1279,7 +1279,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         setActiveTab('photocard');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                       }}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[#B91C1C] dark:border-[#F87171] text-[#B91C1C] dark:text-[#FCA5A5] text-xs font-semibold rounded-sm hover:bg-[#FDF2F2] dark:hover:bg-[#291518] transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 border border-[#111110] dark:border-[#D6D3CD] text-[#111110] dark:text-[#F2F0EB] text-xs font-semibold rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <ImageIcon className="w-3.5 h-3.5" />
                       <span>ফটোকার্ড বানান</span>
@@ -1288,7 +1288,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#B91C1C] hover:bg-[#991B1B] disabled:opacity-60 text-white text-sm font-semibold rounded-sm transition-colors cursor-pointer whitespace-nowrap"
+                      className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white disabled:opacity-60 text-white text-sm font-semibold rounded-sm transition-colors cursor-pointer whitespace-nowrap"
                     >
                       <Plus className="w-4 h-4" />
                       <span>
@@ -1307,9 +1307,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           {/* Right 5 Cols: Firestore Published & Draft Posts Manager */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="p-6 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm">
-              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#E5BABA] dark:border-[#4B2328]">
-                <h2 className="font-serif text-lg font-bold text-[#1A1111] dark:text-[#FAF0F0]">
+            <div className="p-6 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm">
+              <div className="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#C9C3B5] dark:border-[#3A3730]">
+                <h2 className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB]">
                   ডাটাবেস সংবাদ তালিকা ({adminArticles.length})
                 </h2>
                 {adminArticles.length === 0 && !loadingList && (
@@ -1317,7 +1317,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     type="button"
                     onClick={handleSeedStarter}
                     disabled={seeding}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-medium rounded-sm cursor-pointer disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white text-xs font-medium rounded-sm cursor-pointer disabled:opacity-50 transition-colors"
                   >
                     <Database className="w-3.5 h-3.5" />
                     <span>
@@ -1328,15 +1328,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
 
               {loadingList ? (
-                <p className="py-8 text-center text-xs text-[#5E4B4B] dark:text-[#C7A9A9]">
+                <p className="py-8 text-center text-xs text-[#57534E] dark:text-[#A8A29E]">
                   সংবাদ লোড হচ্ছে...
                 </p>
               ) : adminArticles.length === 0 ? (
-                <p className="py-6 text-xs leading-relaxed text-[#5E4B4B] dark:text-[#C7A9A9]">
+                <p className="py-6 text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
                   ডাটাবেসে এখনো নতুন কোনো পোস্ট নেই। বাম পাশের ফর্ম ব্যবহার করে আপনার প্রথম সংবাদ প্রকাশ করুন অথবা উপরের বোতাম দিয়ে প্রাথমিক সংবাদগুলো ডাটাবেসে যুক্ত করুন।
                 </p>
               ) : (
-                <div className="divide-y divide-[#E5BABA] dark:divide-[#4B2328]">
+                <div className="divide-y divide-[#C9C3B5] dark:divide-[#3A3730]">
                   {adminArticles.map((item) => (
                     <div key={item.id} className="py-3.5 space-y-2">
                       <div className="flex items-start gap-3">
@@ -1345,18 +1345,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             src={item.imageUrl}
                             alt={item.headline}
                             aspectClass="aspect-[4/3]"
-                            className="rounded-xs border border-[#E5BABA] dark:border-[#4B2328]"
+                            className="rounded-xs border border-[#C9C3B5] dark:border-[#3A3730]"
                           />
                         </div>
                         <div className="min-w-0 flex-1 space-y-1">
-                          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#5E4B4B] dark:text-[#C7A9A9]">
+                          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-[#57534E] dark:text-[#A8A29E]">
                             <span>
                               {item.categoryLabel} ·{' '}
                               {item.status === 'draft' ? 'খসড়া' : 'প্রকাশিত'}
                             </span>
                             <span>{item.publishedAt}</span>
                           </div>
-                          <h3 className="font-serif text-sm font-bold text-[#1A1111] dark:text-[#FAF0F0] leading-snug">
+                          <h3 className="font-serif text-sm font-bold text-[#111110] dark:text-[#F2F0EB] leading-snug">
                             {item.headline}
                           </h3>
                         </div>
@@ -1365,7 +1365,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => startEditing(item)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#1A1111] dark:text-[#FAF0F0] hover:text-[#B91C1C] dark:hover:text-[#FCA5A5] cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#111110] dark:text-[#F2F0EB] hover:text-[#991B1B] dark:hover:text-[#F87171] cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>সম্পাদনা</span>
@@ -1385,7 +1385,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             setActiveTab('photocard');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#991B1B] dark:text-[#F87171] hover:underline cursor-pointer"
                         >
                           <ImageIcon className="w-3.5 h-3.5" />
                           <span>ফটোকার্ড</span>
@@ -1396,14 +1396,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDelete(item.id)}
-                              className="font-semibold text-[#B91C1C] dark:text-[#F87171] hover:underline cursor-pointer"
+                              className="font-semibold text-[#991B1B] dark:text-[#F87171] hover:underline cursor-pointer"
                             >
                               নিশ্চিত মুছুন
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-[#5E4B4B] dark:text-[#C7A9A9] hover:underline cursor-pointer"
+                              className="text-[#57534E] dark:text-[#A8A29E] hover:underline cursor-pointer"
                             >
                               বাতিল
                             </button>
@@ -1412,7 +1412,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(item.id)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-[#5E4B4B] dark:text-[#C7A9A9] hover:text-[#B91C1C] dark:hover:text-[#F87171] cursor-pointer"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-[#57534E] dark:text-[#A8A29E] hover:text-[#991B1B] dark:hover:text-[#F87171] cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>মুছুন</span>

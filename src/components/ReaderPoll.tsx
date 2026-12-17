@@ -47,21 +47,21 @@ export const ReaderPoll: React.FC<ReaderPollProps> = ({ poll }) => {
   return (
     <section
       aria-labelledby="poll-heading"
-      className="p-5 bg-[#FDF2F2] dark:bg-[#1F1113] border border-[#F1D2D2] dark:border-[#422024] rounded-sm"
+      className="p-5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm"
     >
-      <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#E5BABA] dark:border-[#4B2328]">
+      <div className="flex items-center justify-between gap-2 pb-2.5 mb-3 border-b border-[#C9C3B5] dark:border-[#3A3730]">
         <h3
           id="poll-heading"
-          className="font-serif text-base font-bold text-[#1A1111] dark:text-[#FAF0F0]"
+          className="font-serif text-base font-bold text-[#111110] dark:text-[#F2F0EB]"
         >
           জনমত জরিপ
         </h3>
-        <span className="text-xs text-[#5E4B4B] dark:text-[#C7A9A9] tabular-nums">
+        <span className="text-xs text-[#57534E] dark:text-[#A8A29E] tabular-nums">
           মোট মতামত: {toBengaliDigits(totalVotes)}
         </span>
       </div>
 
-      <p className="text-sm font-medium leading-relaxed text-[#1A1111] dark:text-[#FAF0F0] mb-4">
+      <p className="text-sm font-medium leading-relaxed text-[#111110] dark:text-[#F2F0EB] mb-4">
         {poll.question}
       </p>
 
@@ -78,22 +78,22 @@ export const ReaderPoll: React.FC<ReaderPollProps> = ({ poll }) => {
                     className={
                       isChosen
                         ? 'font-semibold text-[#991B1B] dark:text-[#FCA5A5]'
-                        : 'text-[#1A1111] dark:text-[#F5E1E1]'
+                        : 'text-[#111110] dark:text-[#E7E4DC]'
                     }
                   >
                     {opt.label}
                     {isChosen ? ' (আপনার মত)' : ''}
                   </span>
-                  <span className="font-semibold text-[#1A1111] dark:text-[#FAF0F0] tabular-nums shrink-0">
+                  <span className="font-semibold text-[#111110] dark:text-[#F2F0EB] tabular-nums shrink-0">
                     {toBengaliDigits(pct)}%
                   </span>
                 </div>
-                <div className="w-full h-2 bg-[#F5D6D6] dark:bg-[#361B1E] rounded-xs overflow-hidden">
+                <div className="w-full h-2 bg-[#DDD8CC] dark:bg-[#2C2A25] rounded-xs overflow-hidden">
                   <div
                     className={`h-full transition-all duration-300 ${
                       isChosen
-                        ? 'bg-[#B91C1C] dark:bg-[#EF4444]'
-                        : 'bg-[#9CA3AF] dark:bg-[#6E494D]'
+                        ? 'bg-[#991B1B] dark:bg-[#DC2626]'
+                        : 'bg-[#78716C] dark:bg-[#57534E]'
                     }`}
                     style={{ width: `${pct}%` }}
                   />
@@ -107,7 +107,7 @@ export const ReaderPoll: React.FC<ReaderPollProps> = ({ poll }) => {
           {poll.options.map((opt) => (
             <label
               key={opt.id}
-              className="flex items-center gap-2.5 p-2 rounded-xs hover:bg-[#FCE6E6] dark:hover:bg-[#2C171A] cursor-pointer text-sm text-[#1A1111] dark:text-[#F5E1E1]"
+              className="flex items-center gap-2.5 p-2 rounded-xs hover:bg-[#E7E3D8] dark:hover:bg-[#262420] cursor-pointer text-sm text-[#111110] dark:text-[#E7E4DC]"
             >
               <input
                 type="radio"
@@ -115,14 +115,14 @@ export const ReaderPoll: React.FC<ReaderPollProps> = ({ poll }) => {
                 value={opt.id}
                 checked={draftChoice === opt.id}
                 onChange={() => setDraftChoice(opt.id)}
-                className="accent-[#B91C1C]"
+                className="accent-[#111110] dark:accent-[#F2F0EB]"
               />
               <span>{opt.label}</span>
             </label>
           ))}
           <button
             type="submit"
-            className="w-full mt-2 py-2 px-4 bg-[#B91C1C] hover:bg-[#991B1B] dark:bg-[#DC2626] dark:hover:bg-[#B91C1C] text-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
+            className="w-full mt-2 py-2 px-4 bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white text-xs font-semibold rounded-sm transition-colors cursor-pointer"
           >
             মতামত দিন
           </button>
