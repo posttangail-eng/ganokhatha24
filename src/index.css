@@ -56,3 +56,32 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media print {
+  header:not(.epaper-print-sheet header),
+  footer:not(.epaper-print-sheet footer),
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111110 !important;
+  }
+
+  .epaper-print-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .epaper-print-sheet > div {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #111110 !important;
+  }
+}
+

@@ -4,6 +4,7 @@ import {
   ArrowRight,
   Bookmark,
   Moon,
+  Newspaper,
   PenSquare,
   Search,
   Sun,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { ArticleReader } from './components/ArticleReader';
+import { EPaperViewer } from './components/EPaperViewer';
 import { GonokothaLogo } from './components/GonokothaLogo';
 import { NewsImage } from './components/NewsImage';
 import { NewsletterModal } from './components/NewsletterModal';
@@ -47,6 +49,21 @@ export default function App() {
       return window.location.hash === '#admin';
     } catch {
       return false;
+    }
+  });
+  const [showEPaper, setShowEPaper] = useState<boolean>(() => {
+    try {
+      return window.location.hash.startsWith('#epaper');
+    } catch {
+      return false;
+    }
+  });
+  const [epaperInitialPage, setEpaperInitialPage] = useState<number>(() => {
+    try {
+      const m = /^#epaper-(\d+)$/.exec(window.location.hash);
+      return m ? Math.min(4, Math.max(1, Number(m[1]))) : 1;
+    } catch {
+      return 1;
     }
   });
   const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
@@ -137,13 +154,25 @@ export default function App() {
 
   const openArticle = (article: NewsArticle) => {
     setShowAdminPanel(false);
+    setShowEPaper(false);
     setActiveArticle(article);
     window.location.hash = `article-${article.slug}`;
+  };
+
+  const openEPaper = (page = 1) => {
+    setShowAdminPanel(false);
+    setActiveArticle(null);
+    setShowSavedOnly(false);
+    setEpaperInitialPage(page);
+    setShowEPaper(true);
+    window.location.hash = `epaper-${page}`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const resetToFrontPage = (category: CategoryId = 'all') => {
     setActiveArticle(null);
     setShowAdminPanel(false);
+    setShowEPaper(false);
     setShowSavedOnly(false);
     setSelectedCategory(category);
     window.history.replaceState(null, '', window.location.pathname);
@@ -233,6 +262,7 @@ export default function App() {
   const isDefaultFrontPage =
     !activeArticle &&
     !showAdminPanel &&
+    !showEPaper &&
     selectedCategory === 'all' &&
     !searchQuery.trim() &&
     !showSavedOnly;
@@ -260,6 +290,8 @@ export default function App() {
             {TOP_NAV_CATEGORIES.map((item) => {
               const isActive =
                 !activeArticle &&
+                !showEPaper &&
+                !showAdminPanel &&
                 !showSavedOnly &&
                 selectedCategory === item.id;
               return (
@@ -294,8 +326,8 @@ export default function App() {
 
       <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6">
         {/* User-Provided Masthead Banner on Front Page */}
-        {!activeArticle && !showAdminPanel && (
-          <section aria-label="গনকথা.কম ব্যানার" className="pt-4 pb-2">
+        {!activeArticle && !showAdminPanel && !showEPaper && (
+          <section aria-label="গনকথা.কম ব্যানার" className="pt-4 pb-2 no-print">
             <div className="w-full overflow-hidden rounded-sm border border-[#DDD8CC] dark:border-[#2C2A25] bg-white">
               <img
                 src="/assets/aistudio/file_000000006ea88211a85c520ce232e112_f3135ce4.png"
@@ -308,7 +340,7 @@ export default function App() {
         )}
 
         {/* Operational Utility Ribbon (Outside Top Bar) */}
-        <div className="py-3 border-b border-[#DDD8CC] dark:border-[#2C2A25] flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E] dark:text-[#A8A29E]">
+        <div className="no-print py-3 border-b border-[#DDD8CC] dark:border-[#2C2A25] flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E] dark:text-[#A8A29E]">
           <div className="flex items-center gap-2 whitespace-nowrap">
             <span className="font-medium text-[#111110] dark:text-[#F2F0EB]">
               {formatBengaliDayAndDate(currentTime)}
@@ -330,6 +362,7 @@ export default function App() {
                   value={searchQuery}
                   onChange={(e) => {
                     setActiveArticle(null);
+                    setShowEPaper(false);
                     setSearchQuery(e.target.value);
                   }}
                   placeholder="শিরোনাম বা বিষয় খুঁজুন..."
@@ -363,10 +396,11 @@ export default function App() {
               type="button"
               onClick={() => {
                 setActiveArticle(null);
+                setShowEPaper(false);
                 setShowSavedOnly((prev) => !prev);
               }}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showSavedOnly && !activeArticle
+                showSavedOnly && !activeArticle && !showEPaper
                   ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110]'
                   : 'hover:bg-[#EFECE4] dark:hover:bg-[#262420] text-[#111110] dark:text-[#F2F0EB]'
               }`}
@@ -382,8 +416,22 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => openEPaper(1)}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                showEPaper
+                  ? 'bg-[#991B1B] border-[#991B1B] text-white'
+                  : 'bg-[#111110] border-[#111110] text-white hover:bg-[#991B1B] hover:border-[#991B1B] dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:border-[#991B1B] dark:hover:text-white'
+              }`}
+            >
+              <Newspaper className="w-3.5 h-3.5" />
+              <span>ই-পেপার</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => {
                 setActiveArticle(null);
+                setShowEPaper(false);
                 setShowAdminPanel((prev) => !prev);
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
@@ -424,6 +472,16 @@ export default function App() {
             isAdmin={isAdmin}
             onBack={() => setShowAdminPanel(false)}
             onArticlesChanged={loadLiveArticles}
+          />
+        ) : showEPaper ? (
+          <EPaperViewer
+            articles={allArticles}
+            bookmarks={bookmarks}
+            onToggleBookmark={toggleBookmark}
+            onOpenFullArticle={openArticle}
+            onBack={() => resetToFrontPage('all')}
+            initialPage={epaperInitialPage}
+            currentTime={currentTime}
           />
         ) : activeArticle ? (
           <div className="pt-4">
@@ -823,8 +881,49 @@ export default function App() {
                 )}
               </div>
 
-              {/* Right 4 Cols: Editorial Opinion, Most Read & Reader Poll */}
+              {/* Right 4 Cols: E-Paper Teaser, Editorial Opinion, Most Read & Reader Poll */}
               <aside className="lg:col-span-4 space-y-10">
+                {/* Daily E-Paper Edition Card */}
+                <section
+                  aria-labelledby="epaper-promo-heading"
+                  className="p-5 bg-[#FAF6EC] dark:bg-[#1A1917] border-2 border-[#111110] dark:border-[#3A3730] rounded-sm space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#111110]/25 dark:border-[#3A3730]">
+                    <span className="text-xs font-bold text-[#991B1B] dark:text-[#F87171]">
+                      আজকের ছাপা সংস্করণ
+                    </span>
+                    <span className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">
+                      ৪ পৃষ্ঠা
+                    </span>
+                  </div>
+                  <h2
+                    id="epaper-promo-heading"
+                    className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]"
+                  >
+                    গনকথা ই-পেপার
+                  </h2>
+                  <p className="text-xs leading-relaxed text-[#44403C] dark:text-[#D6D3CD]">
+                    {formatBengaliDayAndDate(currentTime)} তারিখের পূর্ণাঙ্গ ছাপা পত্রিকার আদলে সাজানো ডিজিটাল সংস্করণ পড়ুন, জুম করুন ও প্রিন্ট করুন।
+                  </p>
+                  <div className="pt-1 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEPaper(1)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white rounded-sm transition-colors cursor-pointer"
+                    >
+                      <Newspaper className="w-3.5 h-3.5" />
+                      <span>ই-পেপার পড়ুন</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => openEPaper(4)}
+                      className="px-3 py-2 text-xs font-medium border border-[#C9C3B5] dark:border-[#3A3730] text-[#111110] dark:text-[#F2F0EB] hover:bg-[#EFECE4] dark:hover:bg-[#262420] rounded-sm transition-colors cursor-pointer"
+                    >
+                      সম্পাদকীয় পাতা
+                    </button>
+                  </div>
+                </section>
+
                 {/* Editorial & Opinion */}
                 <section aria-labelledby="opinion-heading">
                   <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-[#111110] dark:border-[#E5E2DA]">
@@ -952,15 +1051,23 @@ export default function App() {
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsNewsletterOpen(true)}
+                  onClick={() => openEPaper(1)}
                   className="px-4 py-2 text-xs font-semibold bg-white text-[#111110] hover:bg-[#EFECE4] rounded-sm transition-colors cursor-pointer"
                 >
-                  নিউজলেটার সাবস্ক্রাইব করুন
+                  আজকের ই-পেপার
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsNewsletterOpen(true)}
+                  className="px-4 py-2 text-xs font-semibold border border-white/60 text-white hover:bg-white/10 rounded-sm transition-colors cursor-pointer"
+                >
+                  নিউজলেটার সাবস্ক্রাইব
                 </button>
                 <button
                   type="button"
                   onClick={() => {
                     setActiveArticle(null);
+                    setShowEPaper(false);
                     setShowAdminPanel(true);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
