@@ -39,7 +39,7 @@ export const GonokothaLogo: React.FC<GonokothaLogoProps> = ({
         className={`${iconDimensions} rounded-full object-contain bg-white border ${
           isOnDark
             ? 'border-white/80 shadow-xs'
-            : 'border-[#DDD8CC] dark:border-[#3A3730]'
+            : 'border-[#E5E7EB] dark:border-[#3A3730]'
         } shrink-0`}
       />
 
@@ -47,7 +47,7 @@ export const GonokothaLogo: React.FC<GonokothaLogoProps> = ({
         className={`font-serif font-extrabold tracking-tight leading-none ${
           isOnDark
             ? 'text-white'
-            : 'text-[#111110] dark:text-[#F2F0EB]'
+            : 'text-[#121212] dark:text-[#F2F0EB]'
         } ${textSize}`}
       >
         গনকথা
@@ -55,7 +55,7 @@ export const GonokothaLogo: React.FC<GonokothaLogoProps> = ({
           className={
             isOnDark
               ? 'text-[#FCA5A5]'
-              : 'text-[#991B1B] dark:text-[#F87171]'
+              : 'text-[#D90429] dark:text-[#F87171]'
           }
         >
           .কম

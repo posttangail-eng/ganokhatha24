@@ -77,7 +77,7 @@ export const NewsImage: React.FC<NewsImageProps> = ({
   if (resolvingMedia) {
     return (
       <div
-        className={`${aspectClass} w-full bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] animate-pulse ${className}`}
+        className={`${aspectClass} w-full bg-[#F3F4F6] dark:bg-[#1B1A17] border border-[#E5E7EB] dark:border-[#2C2A25] animate-pulse ${className}`}
         role="img"
         aria-label={alt}
       />
@@ -89,12 +89,12 @@ export const NewsImage: React.FC<NewsImageProps> = ({
   if (!activeSrc) {
     return (
       <div
-        className={`${aspectClass} w-full bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] flex flex-col items-center justify-center p-6 text-center select-none ${className}`}
+        className={`${aspectClass} w-full bg-[#F3F4F6] dark:bg-[#1B1A17] border border-[#E5E7EB] dark:border-[#2C2A25] flex flex-col items-center justify-center p-4 text-center select-none ${className}`}
         role="img"
         aria-label={alt}
       >
-        <Newspaper className="w-8 h-8 text-[#57534E]/65 dark:text-[#A8A29E]/65 mb-2" />
-        <span className="font-serif text-xs text-[#57534E] dark:text-[#A8A29E] max-w-[22ch] line-clamp-2">
+        <Newspaper className="w-7 h-7 text-[#6B7280]/65 dark:text-[#A8A29E]/65 mb-1.5" />
+        <span className="font-serif text-[11px] text-[#6B7280] dark:text-[#A8A29E] max-w-[22ch] line-clamp-2">
           {alt}
         </span>
       </div>
@@ -103,7 +103,7 @@ export const NewsImage: React.FC<NewsImageProps> = ({
 
   return (
     <div
-      className={`${aspectClass} w-full overflow-hidden bg-[#EFECE4] dark:bg-[#1B1A17] ${className}`}
+      className={`${aspectClass} w-full overflow-hidden bg-[#F3F4F6] dark:bg-[#1B1A17] ${className}`}
     >
       <img
         src={activeSrc}

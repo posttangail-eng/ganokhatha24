@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { User, onAuthStateChanged } from 'firebase/auth';
 import {
-  ArrowRight,
   Bookmark,
+  Camera,
+  FileText,
   Moon,
   Newspaper,
   PenSquare,
@@ -27,14 +28,6 @@ import {
   formatBengaliYear,
   toBengaliDigits,
 } from './utils/bengaliDate';
-
-const TOP_NAV_CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: 'all', label: 'সর্বশেষ' },
-  { id: 'bangladesh', label: 'বাংলাদেশ' },
-  { id: 'politics', label: 'রাজনীতি' },
-  { id: 'international', label: 'আন্তর্জাতিক' },
-  { id: 'opinion', label: 'মতামত' },
-];
 
 const BENGALI_INDEX = ['০১', '০২', '০৩', '০৪', '০৫'];
 
@@ -196,18 +189,59 @@ export default function App() {
     [allArticles]
   );
 
-  const featuredArticles = useMemo(
-    () =>
-      allArticles
-        .filter((a) => a.tier === 'featured' && a.id !== leadArticle?.id)
-        .slice(0, 3),
-    [allArticles, leadArticle]
-  );
+  // Build deterministic Prothom Alo front-page slot allocations without repeating stories
+  const frontPageSlots = useMemo(() => {
+    const used = new Set<string>();
+    const pick = (items: NewsArticle[], count: number): NewsArticle[] => {
+      const out: NewsArticle[] = [];
+      for (const item of items) {
+        if (out.length >= count) break;
+        if (!used.has(item.id)) {
+          used.add(item.id);
+          out.push(item);
+        }
+      }
+      return out;
+    };
 
-  const opinionArticles = useMemo(
-    () => allArticles.filter((a) => a.category === 'opinion'),
-    [allArticles]
-  );
+    if (leadArticle) used.add(leadArticle.id);
+
+    const withImage = allArticles.filter((a) => Boolean(a.imageUrl));
+    const featured = allArticles.filter((a) => a.tier === 'featured');
+    const opinions = allArticles.filter((a) => a.category === 'opinion');
+
+    // Row 2: Compact 2-column horizontal pair (text left, photo right)
+    const compactPair = pick([...featured, ...withImage], 2);
+
+    // Row 3: 2 crisp text-only breaking/headline rows
+    const nonOpinionRest = allArticles.filter((a) => a.category !== 'opinion');
+    const headlineRows = pick([...nonOpinionRest, ...allArticles], 2);
+
+    // Row 4: 2-column opinion/column pair with red author kicker
+    const opinionPair = pick([...opinions, ...withImage], 2);
+
+    // Row 5: 2-column large visual photo cards
+    const visualPair = pick([...withImage, ...allArticles], 2);
+
+    // Remaining stories flow cleanly underneath
+    const remaining = allArticles.filter((a) => !used.has(a.id));
+
+    return {
+      compactPair,
+      headlineRows,
+      opinionPair,
+      visualPair,
+      remaining,
+    };
+  }, [allArticles, leadArticle]);
+
+  // Top header 2 compact teaser items (mirrors the Prothom Alo top row beside the logo)
+  const headerTeasers = useMemo(() => {
+    const preferred = allArticles.filter(
+      (a) => a.id !== leadArticle?.id && Boolean(a.imageUrl)
+    );
+    return (preferred.length >= 2 ? preferred : allArticles).slice(0, 2);
+  }, [allArticles, leadArticle]);
 
   const mostReadArticles = useMemo(
     () =>
@@ -219,7 +253,6 @@ export default function App() {
 
   const filteredStream = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    const featuredIds = new Set(featuredArticles.map((f) => f.id));
     return allArticles.filter((article) => {
       if (showSavedOnly && !bookmarks.includes(article.id)) {
         return false;
@@ -232,21 +265,9 @@ export default function App() {
           `${article.headline} ${article.deck} ${article.author} ${article.categoryLabel}`.toLowerCase();
         return haystack.includes(query);
       }
-      // On default front page view (all + no search + not saved), avoid duplicating lead & featured trio in the bottom stream
-      if (selectedCategory === 'all' && !showSavedOnly && !query) {
-        return article.id !== leadArticle?.id && !featuredIds.has(article.id);
-      }
       return true;
     });
-  }, [
-    allArticles,
-    featuredArticles,
-    leadArticle,
-    selectedCategory,
-    searchQuery,
-    showSavedOnly,
-    bookmarks,
-  ]);
+  }, [allArticles, selectedCategory, searchQuery, showSavedOnly, bookmarks]);
 
   const relatedForReader = useMemo(() => {
     if (!activeArticle) return [];
@@ -268,81 +289,170 @@ export default function App() {
     !showSavedOnly;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#111110] dark:bg-[#121211] dark:text-[#F2F0EB]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#FAF8F3] dark:bg-[#161513] border-b-2 border-[#111110] dark:border-[#3A3730]">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single-line Brand Lockup with Bespoke Logo */}
+    <div className="min-h-screen flex flex-col bg-white text-[#121212] dark:bg-[#121211] dark:text-[#F2F0EB]">
+      {/* Row 1: Classic Two-Zone Top Masthead (Logo Left + 2 Compact Teaser Stories Right) */}
+      <div className="no-print bg-white dark:bg-[#161513] border-b border-[#E5E7EB] dark:border-[#2C2A25]">
+        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-6">
           <button
             type="button"
             onClick={() => resetToFrontPage('all')}
-            className="text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111110]"
+            className="text-left shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#121212]"
             aria-label="গনকথা.কম প্রচ্ছদ"
           >
             <GonokothaLogo size="md" variant="default" />
           </button>
 
-          {/* Zone 2: 5 Concise Single-Line Navigation Links */}
+          {/* Two compact horizontal news teasers beside logo (Prothom Alo masthead signature) */}
+          <div className="hidden md:flex items-center divide-x divide-[#E5E7EB] dark:divide-[#2C2A25] min-w-0 flex-1 justify-end">
+            {headerTeasers.map((teaser, idx) => (
+              <button
+                key={teaser.id}
+                type="button"
+                onClick={() => openArticle(teaser)}
+                className="flex items-center gap-3 px-4 lg:px-5 first:pl-0 last:pr-0 text-left group cursor-pointer max-w-[330px]"
+              >
+                <div className="w-[74px] h-[50px] shrink-0 overflow-hidden bg-[#F3F4F6] dark:bg-[#1F1E1B]">
+                  <NewsImage
+                    src={teaser.imageUrl}
+                    alt={teaser.headline}
+                    aspectClass="w-full h-full"
+                  />
+                </div>
+                <p className="text-[13px] leading-[1.35] font-medium text-[#121212] dark:text-[#E7E4DC] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] line-clamp-2 transition-colors">
+                  {idx === 0 ? (
+                    <Camera className="w-3.5 h-3.5 inline-block text-[#D90429] dark:text-[#F87171] mr-1 -mt-0.5 shrink-0" />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5 inline-block text-[#D90429] dark:text-[#F87171] mr-1 -mt-0.5 shrink-0" />
+                  )}
+                  {teaser.headline}
+                </p>
+              </button>
+            ))}
+          </div>
+
+          {/* Mobile quick actions in top row */}
+          <div className="flex md:hidden items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => openEPaper(1)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold border border-[#E5E7EB] dark:border-[#3A3730] text-[#121212] dark:text-[#F2F0EB] hover:border-[#D90429] hover:text-[#D90429] transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Newspaper className="w-3.5 h-3.5 text-[#D90429] dark:text-[#F87171]" />
+              <span>ই-পেপার</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'দিনের পড়া মোড' : 'রাতের পড়া মোড'}
+              className="p-1.5 border border-[#E5E7EB] dark:border-[#3A3730] text-[#121212] dark:text-[#F2F0EB] cursor-pointer"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2: Sticky Compact Category Navigation Strip with Right-Docked খুঁজুন Button */}
+      <header className="no-print sticky top-0 z-40 bg-white dark:bg-[#161513] border-b border-[#E5E7EB] dark:border-[#2C2A25]">
+        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 flex items-stretch justify-between">
           <nav
-            aria-label="প্রধান নেভিগেশন"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#57534E] dark:text-[#A8A29E]"
+            aria-label="সংবাদ বিভাগ"
+            className="flex items-center gap-5 sm:gap-6 overflow-x-auto no-scrollbar flex-1 min-w-0 pr-3"
           >
-            {TOP_NAV_CATEGORIES.map((item) => {
+            {CATEGORIES.map((cat) => {
               const isActive =
                 !activeArticle &&
                 !showEPaper &&
                 !showAdminPanel &&
                 !showSavedOnly &&
-                selectedCategory === item.id;
+                selectedCategory === cat.id;
               return (
                 <button
-                  key={item.id}
+                  key={cat.id}
                   type="button"
-                  onClick={() => resetToFrontPage(item.id)}
-                  className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
+                  onClick={() => resetToFrontPage(cat.id)}
+                  className={`py-3 text-[15px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
                     isActive
-                      ? 'border-[#991B1B] dark:border-[#F87171] text-[#111110] dark:text-[#F2F0EB] font-semibold'
-                      : 'border-transparent hover:text-[#111110] dark:hover:text-[#F2F0EB] hover:border-[#C9C3B5] dark:hover:border-[#3A3730]'
+                      ? 'border-[#D90429] dark:border-[#F87171] text-[#121212] dark:text-white font-bold'
+                      : 'border-transparent text-[#222222] dark:text-[#D6D3CD] font-medium hover:text-[#D90429] dark:hover:text-[#FCA5A5]'
                   }`}
                 >
-                  {item.label}
+                  {cat.label}
                 </button>
               );
             })}
-          </nav>
-
-          {/* Zone 3: Single Primary Action CTA */}
-          <div className="flex items-center shrink-0">
             <button
               type="button"
-              onClick={() => setIsNewsletterOpen(true)}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              onClick={() => openEPaper(1)}
+              className={`hidden sm:inline-flex items-center gap-1 py-3 text-[15px] whitespace-nowrap shrink-0 border-b-2 transition-colors cursor-pointer ${
+                showEPaper
+                  ? 'border-[#D90429] dark:border-[#F87171] text-[#D90429] dark:text-[#FCA5A5] font-bold'
+                  : 'border-transparent text-[#D90429] dark:text-[#F87171] font-semibold hover:text-[#991B1B]'
+              }`}
             >
-              সাবস্ক্রাইব
+              <span>ই-পেপার</span>
             </button>
-          </div>
+          </nav>
+
+          {/* Right-docked Search Button matching Prothom Alo layout */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen((prev) => !prev)}
+            aria-label="খুঁজুন"
+            className="flex items-center gap-1.5 pl-4 pr-1 border-l border-[#E5E7EB] dark:border-[#2C2A25] text-[15px] font-medium text-[#121212] dark:text-[#F2F0EB] hover:text-[#0066CC] dark:hover:text-[#60A5FA] whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+          >
+            <Search className="w-[18px] h-[18px]" />
+            <span className="hidden sm:inline">খুঁজুন</span>
+          </button>
         </div>
+
+        {/* Expandable Clean Search Bar */}
+        {searchOpen && (
+          <div className="border-t border-[#E5E7EB] dark:border-[#2C2A25] bg-[#F8FAFC] dark:bg-[#1B1A17]">
+            <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-3">
+              <Search className="w-4 h-4 text-[#6B7280] shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => {
+                  setActiveArticle(null);
+                  setShowEPaper(false);
+                  setSearchQuery(e.target.value);
+                }}
+                placeholder="শিরোনাম, বিষয় বা প্রতিবেদকের নাম লিখুন..."
+                autoFocus
+                className="flex-1 bg-transparent text-sm text-[#121212] dark:text-[#F2F0EB] placeholder:text-[#6B7280] focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs text-[#6B7280] hover:text-[#121212] dark:hover:text-white cursor-pointer"
+                >
+                  মুছুন
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery('');
+                  setSearchOpen(false);
+                }}
+                aria-label="অনুসন্ধান বন্ধ করুন"
+                className="p-1 text-[#6B7280] hover:text-[#121212] dark:hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
-      <main className="flex-1 w-full max-w-[1240px] mx-auto px-4 sm:px-6">
-        {/* User-Provided Masthead Banner on Front Page */}
-        {!activeArticle && !showAdminPanel && !showEPaper && (
-          <section aria-label="গনকথা.কম ব্যানার" className="pt-4 pb-2 no-print">
-            <div className="w-full overflow-hidden rounded-sm border border-[#DDD8CC] dark:border-[#2C2A25] bg-white">
-              <img
-                src="/assets/aistudio/file_000000006ea88211a85c520ce232e112_f3135ce4.png"
-                alt="গনকথা.কম — সত্যের কথা সবার আগে"
-                referrerPolicy="no-referrer"
-                className="w-full h-auto block object-contain"
-              />
-            </div>
-          </section>
-        )}
-
-        {/* Operational Utility Ribbon (Outside Top Bar) */}
-        <div className="no-print py-3 border-b border-[#DDD8CC] dark:border-[#2C2A25] flex flex-wrap items-center justify-between gap-3 text-xs text-[#57534E] dark:text-[#A8A29E]">
+      <main className="flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-6">
+        {/* Slim Editorial Utility Ribbon (Date + Saved, Admin, Subscribe, Dark Mode) */}
+        <div className="no-print py-2 border-b border-[#E5E7EB] dark:border-[#2C2A25] flex flex-wrap items-center justify-between gap-2 text-xs text-[#555555] dark:text-[#A8A29E]">
           <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="font-medium text-[#111110] dark:text-[#F2F0EB]">
+            <span className="font-medium text-[#121212] dark:text-[#F2F0EB]">
               {formatBengaliDayAndDate(currentTime)}
             </span>
             <span aria-hidden="true">·</span>
@@ -353,45 +463,7 @@ export default function App() {
             <span className="hidden sm:inline">ঢাকা সংস্করণ</span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            {searchOpen ? (
-              <div className="flex items-center border border-[#C9C3B5] dark:border-[#3A3730] bg-white dark:bg-[#1A1917] rounded-sm px-2.5 py-1">
-                <Search className="w-3.5 h-3.5 text-[#57534E] dark:text-[#A8A29E] mr-1.5 shrink-0" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setActiveArticle(null);
-                    setShowEPaper(false);
-                    setSearchQuery(e.target.value);
-                  }}
-                  placeholder="শিরোনাম বা বিষয় খুঁজুন..."
-                  autoFocus
-                  className="w-40 sm:w-52 text-xs bg-transparent text-[#111110] dark:text-[#F2F0EB] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery('');
-                    setSearchOpen(false);
-                  }}
-                  aria-label="অনুসন্ধান বন্ধ করুন"
-                  className="ml-1 text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] text-[#111110] dark:text-[#F2F0EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>অনুসন্ধান</span>
-              </button>
-            )}
-
+          <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
             <button
               type="button"
               onClick={() => {
@@ -399,10 +471,10 @@ export default function App() {
                 setShowEPaper(false);
                 setShowSavedOnly((prev) => !prev);
               }}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 showSavedOnly && !activeArticle && !showEPaper
-                  ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110]'
-                  : 'hover:bg-[#EFECE4] dark:hover:bg-[#262420] text-[#111110] dark:text-[#F2F0EB]'
+                  ? 'text-[#D90429] dark:text-[#F87171] font-semibold'
+                  : 'text-[#374151] dark:text-[#D6D3CD] hover:text-[#121212] dark:hover:text-white'
               }`}
             >
               <Bookmark
@@ -416,28 +488,15 @@ export default function App() {
 
             <button
               type="button"
-              onClick={() => openEPaper(1)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                showEPaper
-                  ? 'bg-[#991B1B] border-[#991B1B] text-white'
-                  : 'bg-[#111110] border-[#111110] text-white hover:bg-[#991B1B] hover:border-[#991B1B] dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:border-[#991B1B] dark:hover:text-white'
-              }`}
-            >
-              <Newspaper className="w-3.5 h-3.5" />
-              <span>ই-পেপার</span>
-            </button>
-
-            <button
-              type="button"
               onClick={() => {
                 setActiveArticle(null);
                 setShowEPaper(false);
                 setShowAdminPanel((prev) => !prev);
               }}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-semibold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 showAdminPanel
-                  ? 'bg-[#111110] border-[#111110] text-white dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110]'
-                  : 'bg-[#EFECE4] dark:bg-[#1B1A17] border-[#C9C3B5] dark:border-[#3A3730] hover:border-[#111110] dark:hover:border-[#F2F0EB] text-[#111110] dark:text-[#F2F0EB]'
+                  ? 'text-[#D90429] dark:text-[#F87171] font-semibold'
+                  : 'text-[#374151] dark:text-[#D6D3CD] hover:text-[#121212] dark:hover:text-white'
               }`}
             >
               <PenSquare className="w-3.5 h-3.5" />
@@ -446,19 +505,27 @@ export default function App() {
 
             <button
               type="button"
+              onClick={() => setIsNewsletterOpen(true)}
+              className="text-[#0066CC] dark:text-[#60A5FA] font-semibold hover:underline underline-offset-2 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              সাবস্ক্রাইব
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={isDark ? 'দিনের পড়া মোড' : 'রাতের পড়া মোড'}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm hover:bg-[#EFECE4] dark:hover:bg-[#262420] text-[#111110] dark:text-[#F2F0EB] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1 text-[#374151] dark:text-[#D6D3CD] hover:text-[#121212] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {isDark ? (
                 <>
                   <Sun className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">দিনের পড়া</span>
+                  <span>দিন</span>
                 </>
               ) : (
                 <>
                   <Moon className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">রাতের পড়া</span>
+                  <span>রাত</span>
                 </>
               )}
             </button>
@@ -498,19 +565,18 @@ export default function App() {
             />
           </div>
         ) : (
-          <div className="pb-20">
-            {/* Sliding Right-to-Left Headline Ticker */}
+          <div className="pb-16">
+            {/* Subtle Compact Breaking Ticker */}
             {tickerStories.length > 0 && (
-              <div className="py-2.5 border-b border-[#111110] dark:border-[#3A3730] flex items-center gap-3">
-                <span className="px-2.5 py-1 bg-[#991B1B] text-white text-xs font-bold rounded-xs whitespace-nowrap shrink-0">
+              <div className="py-2 border-b border-[#E5E7EB] dark:border-[#2C2A25] flex items-center gap-3">
+                <span className="px-2 py-0.5 bg-[#D90429] text-white text-[11px] font-bold whitespace-nowrap shrink-0">
                   শিরোনাম
                 </span>
-
                 <div
                   className="headline-marquee-container relative flex-1 overflow-hidden"
                   aria-label="সর্বশেষ শিরোনাম"
                 >
-                  <div className="animate-headline-marquee text-xs sm:text-sm whitespace-nowrap">
+                  <div className="animate-headline-marquee text-xs sm:text-[13px] whitespace-nowrap">
                     {[0, 1].map((dupIdx) => (
                       <div
                         key={dupIdx}
@@ -523,15 +589,15 @@ export default function App() {
                               type="button"
                               tabIndex={dupIdx === 1 ? -1 : 0}
                               onClick={() => openArticle(item)}
-                              className="text-[#111110] dark:text-[#E7E4DC] hover:text-[#991B1B] dark:hover:text-[#FCA5A5] hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
+                              className="text-[#121212] dark:text-[#E7E4DC] hover:text-[#D90429] dark:hover:text-[#FCA5A5] hover:underline underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
                             >
                               {item.headline}
                             </button>
                             <span
-                              className="text-[#991B1B] dark:text-[#F87171] font-bold select-none"
+                              className="text-[#D90429] dark:text-[#F87171] font-bold select-none"
                               aria-hidden="true"
                             >
-                              ·
+                              •
                             </span>
                           </React.Fragment>
                         ))}
@@ -542,429 +608,550 @@ export default function App() {
               </div>
             )}
 
-            {/* Category Filter Toolbar */}
-            <div
-              className="py-3 border-b border-[#DDD8CC] dark:border-[#2C2A25] flex items-center gap-2 overflow-x-auto"
-              role="tablist"
-              aria-label="সংবাদ বিভাগ"
-            >
-              {CATEGORIES.map((cat) => {
-                const active = !showSavedOnly && selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => {
-                      setShowSavedOnly(false);
-                      setSelectedCategory(cat.id);
-                    }}
-                    className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#111110] text-white dark:bg-[#F2F0EB] dark:text-[#111110]'
-                        : 'text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB] hover:bg-[#EFECE4] dark:hover:bg-[#262420]'
-                    }`}
-                  >
-                    {cat.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* TIER 1: Dominant Lead Story Hero (Shown on Default Front Page) */}
-            {isDefaultFrontPage && (
-              <section
-                aria-labelledby="lead-story-heading"
-                className="py-8 sm:py-10 border-b border-[#DDD8CC] dark:border-[#2C2A25]"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-                  <div className="lg:col-span-7">
-                    <button
-                      type="button"
-                      onClick={() => openArticle(leadArticle)}
-                      className="block w-full h-full text-left group cursor-pointer"
-                    >
-                      <NewsImage
-                        key={leadArticle.id}
-                        src={leadArticle.imageUrl}
-                        alt={leadArticle.headline}
-                        aspectClass="aspect-[16/9] lg:h-full"
-                        className="rounded-sm"
-                      />
-                    </button>
-                  </div>
-
-                  <div className="lg:col-span-5 flex flex-col justify-between py-1">
-                    <div>
-                      <div className="flex items-center gap-2 text-xs font-medium text-[#57534E] dark:text-[#A8A29E] mb-3">
-                        <span className="text-[#991B1B] dark:text-[#F87171] font-semibold">
-                          প্রধান সংবাদ · {leadArticle.categoryLabel}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span>{leadArticle.publishedAt}</span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => openArticle(leadArticle)}
-                        className="text-left group cursor-pointer"
+            {/* Main Prothom Alo 2-Zone Editorial Grid (9-col Front Page + 3-col Right Rail) */}
+            <div className="pt-5 grid grid-cols-1 lg:grid-cols-12 gap-0 lg:gap-0">
+              <div className="lg:col-span-9 lg:pr-6 lg:border-r lg:border-[#E5E7EB] dark:lg:border-[#2C2A25]">
+                {isDefaultFrontPage ? (
+                  <>
+                    {/* TIER 1: Lead Story Split (Photo Left + Caption | Headline, Deck & Timestamp Right) */}
+                    {leadArticle && (
+                      <section
+                        aria-labelledby="lead-story-heading"
+                        className="pb-6 border-b border-[#E5E7EB] dark:border-[#2C2A25]"
                       >
-                        <h1
-                          id="lead-story-heading"
-                          className="font-serif text-2xl sm:text-3xl lg:text-[34px] font-bold leading-[1.3] text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors headline-balance mb-4"
-                        >
-                          {leadArticle.headline}
-                        </h1>
-                      </button>
-
-                      <p className="text-base leading-relaxed text-[#44403C] dark:text-[#D6D3CD] mb-5">
-                        {leadArticle.deck}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-[#DDD8CC] dark:border-[#2C2A25] flex items-center justify-between gap-4">
-                      <div className="text-xs text-[#57534E] dark:text-[#A8A29E]">
-                        <span className="font-semibold text-[#111110] dark:text-[#F2F0EB]">
-                          {leadArticle.author}
-                        </span>
-                        <span className="mx-1.5" aria-hidden="true">
-                          ·
-                        </span>
-                        <span>{leadArticle.readTime}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => toggleBookmark(leadArticle.id)}
-                          aria-label="সংবাদ সংরক্ষণ করুন"
-                          className={`p-2 rounded-sm border transition-colors cursor-pointer ${
-                            bookmarks.includes(leadArticle.id)
-                              ? 'bg-[#111110] border-[#111110] text-white dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110]'
-                              : 'border-[#C9C3B5] dark:border-[#3A3730] text-[#57534E] dark:text-[#A8A29E] hover:text-[#111110] dark:hover:text-[#F2F0EB]'
-                          }`}
-                        >
-                          <Bookmark
-                            className="w-4 h-4"
-                            fill={
-                              bookmarks.includes(leadArticle.id)
-                                ? 'currentColor'
-                                : 'none'
-                            }
-                          />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openArticle(leadArticle)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                        >
-                          <span>বিস্তারিত পড়ুন</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {/* TIER 2: Secondary Featured Trio (Shown on Default Front Page) */}
-            {isDefaultFrontPage && (
-              <section
-                aria-labelledby="featured-heading"
-                className="py-10 border-b border-[#DDD8CC] dark:border-[#2C2A25]"
-              >
-                <div className="flex items-baseline justify-between mb-6 pb-2 border-b-2 border-[#111110] dark:border-[#E5E2DA]">
-                  <h2
-                    id="featured-heading"
-                    className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]"
-                  >
-                    শীর্ষ প্রতিবেদন
-                  </h2>
-                  <span className="text-xs text-[#57534E] dark:text-[#A8A29E]">
-                    আজকের বিশেষ বাছাই
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  {featuredArticles.map((article) => (
-                    <article
-                      key={article.id}
-                      className="flex flex-col justify-between group"
-                    >
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => openArticle(article)}
-                          className="block w-full text-left cursor-pointer mb-3.5"
-                        >
-                          <NewsImage
-                            src={article.imageUrl}
-                            alt={article.headline}
-                            aspectClass="aspect-[4/3]"
-                            className="rounded-sm"
-                          />
-                        </button>
-
-                        <div className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-2">
-                          <span className="text-[#991B1B] dark:text-[#F87171] font-semibold">
-                            {article.categoryLabel}
-                          </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{article.readTime}</span>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => openArticle(article)}
-                          className="text-left cursor-pointer"
-                        >
-                          <h3 className="font-serif text-lg sm:text-xl font-bold leading-snug text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors headline-balance mb-2.5">
-                            {article.headline}
-                          </h3>
-                        </button>
-
-                        <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E] line-clamp-2 mb-4">
-                          {article.deck}
-                        </p>
-                      </div>
-
-                      <div className="pt-3 border-t border-[#DDD8CC] dark:border-[#2C2A25] flex items-center justify-between text-xs text-[#57534E] dark:text-[#A8A29E]">
-                        <span>{article.author}</span>
-                        <button
-                          type="button"
-                          onClick={() => toggleBookmark(article.id)}
-                          aria-label="সংরক্ষণ করুন"
-                          className="p-1.5 hover:text-[#991B1B] dark:hover:text-[#FCA5A5] cursor-pointer"
-                        >
-                          <Bookmark
-                            className="w-3.5 h-3.5"
-                            fill={
-                              bookmarks.includes(article.id)
-                                ? 'currentColor'
-                                : 'none'
-                            }
-                          />
-                        </button>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* TIER 3: Department News Stream + Editorial/Most-Read/Poll Sidebar */}
-            <section className="pt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
-              {/* Left 8 Cols: Filtered / Department Stream */}
-              <div className="lg:col-span-8">
-                <div className="flex items-center justify-between pb-3 mb-2 border-b-2 border-[#111110] dark:border-[#E5E2DA]">
-                  <h2 className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]">
-                    {showSavedOnly
-                      ? 'আপনার সংরক্ষিত সংবাদ'
-                      : searchQuery.trim()
-                      ? `অনুসন্ধানের ফলাফল: “${searchQuery.trim()}”`
-                      : selectedCategory === 'all'
-                      ? 'বিভাগীয় ও সাম্প্রতিক সংবাদ'
-                      : CATEGORIES.find((c) => c.id === selectedCategory)?.label}
-                  </h2>
-                  <span className="text-xs text-[#57534E] dark:text-[#A8A29E] tabular-nums">
-                    {toBengaliDigits(filteredStream.length)}টি প্রতিবেদন
-                  </span>
-                </div>
-
-                {filteredStream.length === 0 ? (
-                  <div className="py-16 text-center border-b border-[#DDD8CC] dark:border-[#2C2A25]">
-                    <p className="font-serif text-lg font-semibold text-[#111110] dark:text-[#F2F0EB] mb-2">
-                      {showSavedOnly
-                        ? 'এখনো কোনো সংবাদ সংরক্ষণ করা হয়নি'
-                        : 'কোনো প্রাসঙ্গিক সংবাদ পাওয়া যায়নি'}
-                    </p>
-                    <p className="text-sm text-[#57534E] dark:text-[#A8A29E] mb-5">
-                      {showSavedOnly
-                        ? 'যেকোনো সংবাদের পাশে থাকা বুকমার্ক আইকনে ক্লিক করে পড়ার জন্য সংরক্ষণ করতে পারেন।'
-                        : 'অন্য কোনো শব্দ দিয়ে খুঁজুন অথবা সব খবরে ফিরে যান।'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery('');
-                        resetToFrontPage('all');
-                      }}
-                      className="px-4 py-2 text-xs font-semibold bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white rounded-sm cursor-pointer transition-colors"
-                    >
-                      সব খবর দেখুন
-                    </button>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-[#DDD8CC] dark:divide-[#2C2A25]">
-                    {filteredStream.map((article) => (
-                      <article
-                        key={article.id}
-                        className="py-6 grid grid-cols-1 sm:grid-cols-12 gap-5 items-start group"
-                      >
-                        <div
-                          className={
-                            article.imageUrl ? 'sm:col-span-8' : 'sm:col-span-12'
-                          }
-                        >
-                          <div className="flex items-center gap-2 text-xs text-[#57534E] dark:text-[#A8A29E] mb-2">
-                            <span className="text-[#991B1B] dark:text-[#F87171] font-semibold">
-                              {article.categoryLabel}
-                            </span>
-                            <span aria-hidden="true">·</span>
-                            <span>{article.publishedAt}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{article.readTime}</span>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() => openArticle(article)}
-                            className="text-left cursor-pointer block"
-                          >
-                            <h3 className="font-serif text-lg sm:text-xl font-bold leading-snug text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors headline-balance mb-2">
-                              {article.headline}
-                            </h3>
-                          </button>
-
-                          <p className="text-sm leading-relaxed text-[#57534E] dark:text-[#A8A29E] mb-3">
-                            {article.deck}
-                          </p>
-
-                          <div className="flex items-center justify-between text-xs text-[#57534E] dark:text-[#A8A29E]">
-                            <span>
-                              {article.author} · {article.dateline}
-                            </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
+                          <figure className="sm:col-span-7">
                             <button
                               type="button"
-                              onClick={() => toggleBookmark(article.id)}
-                              aria-label="সংরক্ষণ করুন"
-                              className="inline-flex items-center gap-1 hover:text-[#991B1B] dark:hover:text-[#FCA5A5] cursor-pointer py-1"
+                              onClick={() => openArticle(leadArticle)}
+                              className="block w-full text-left group cursor-pointer"
                             >
-                              <Bookmark
-                                className="w-3.5 h-3.5"
-                                fill={
-                                  bookmarks.includes(article.id)
-                                    ? 'currentColor'
-                                    : 'none'
-                                }
+                              <NewsImage
+                                key={leadArticle.id}
+                                src={leadArticle.imageUrl}
+                                alt={leadArticle.headline}
+                                aspectClass="aspect-[16/10]"
                               />
-                              <span>
-                                {bookmarks.includes(article.id)
-                                  ? 'সংরক্ষিত'
-                                  : 'সংরক্ষণ'}
-                              </span>
                             </button>
+                            {leadArticle.imageCaption && (
+                              <figcaption className="mt-2 text-xs leading-snug text-[#6B7280] dark:text-[#9CA3AF]">
+                                {leadArticle.imageCaption}
+                              </figcaption>
+                            )}
+                          </figure>
+
+                          <div className="sm:col-span-5 flex flex-col">
+                            <button
+                              type="button"
+                              onClick={() => openArticle(leadArticle)}
+                              className="text-left group cursor-pointer"
+                            >
+                              <h1
+                                id="lead-story-heading"
+                                className="font-serif text-[26px] sm:text-[28px] lg:text-[31px] font-bold leading-[1.28] text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors headline-balance mb-3"
+                              >
+                                {leadArticle.headline}
+                              </h1>
+                            </button>
+
+                            <p className="text-[15px] leading-[1.6] text-[#4B5563] dark:text-[#D6D3CD] line-clamp-4 mb-3.5">
+                              {leadArticle.deck}
+                            </p>
+
+                            <div className="flex items-center justify-between gap-3 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                              <span>{leadArticle.publishedAt}</span>
+                              <button
+                                type="button"
+                                onClick={() => toggleBookmark(leadArticle.id)}
+                                aria-label="সংবাদ সংরক্ষণ করুন"
+                                className={`p-1 transition-colors cursor-pointer ${
+                                  bookmarks.includes(leadArticle.id)
+                                    ? 'text-[#D90429] dark:text-[#F87171]'
+                                    : 'hover:text-[#121212] dark:hover:text-white'
+                                }`}
+                              >
+                                <Bookmark
+                                  className="w-4 h-4"
+                                  fill={
+                                    bookmarks.includes(leadArticle.id)
+                                      ? 'currentColor'
+                                      : 'none'
+                                  }
+                                />
+                              </button>
+                            </div>
                           </div>
                         </div>
+                      </section>
+                    )}
 
-                        {article.imageUrl && (
-                          <div className="sm:col-span-4">
+                    {/* TIER 2: 2-Column Compact Horizontal Pair (Text Left | Thumbnail Right, 2nd Blue Accent) */}
+                    {frontPageSlots.compactPair.length > 0 && (
+                      <section
+                        aria-label="শীর্ষ সংবাদ"
+                        className="py-5 border-b border-[#E5E7EB] dark:border-[#2C2A25] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB] dark:divide-[#2C2A25]"
+                      >
+                        {frontPageSlots.compactPair.map((article, idx) => (
+                          <article
+                            key={article.id}
+                            className={`flex items-start justify-between gap-4 group ${
+                              idx === 0
+                                ? 'pb-4 sm:pb-0 sm:pr-5'
+                                : 'pt-4 sm:pt-0 sm:pl-5'
+                            }`}
+                          >
+                            <div className="flex-1 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="text-left cursor-pointer block"
+                              >
+                                <h2
+                                  className={`font-serif text-[18px] sm:text-[19px] font-bold leading-[1.35] transition-colors mb-2 ${
+                                    idx === 1
+                                      ? 'text-[#0066CC] dark:text-[#60A5FA] group-hover:underline underline-offset-2'
+                                      : 'text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA]'
+                                  }`}
+                                >
+                                  {idx === 1 && (
+                                    <span className="font-bold">
+                                      {article.categoryLabel}{' '}
+                                      <span className="mx-0.5">•</span>{' '}
+                                    </span>
+                                  )}
+                                  {article.headline}
+                                </h2>
+                              </button>
+                              <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                                {article.publishedAt}
+                              </div>
+                            </div>
+
+                            {article.imageUrl && (
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="w-[108px] sm:w-[120px] shrink-0 cursor-pointer"
+                              >
+                                <NewsImage
+                                  src={article.imageUrl}
+                                  alt={article.headline}
+                                  aspectClass="aspect-[4/3]"
+                                />
+                              </button>
+                            )}
+                          </article>
+                        ))}
+                      </section>
+                    )}
+
+                    {/* TIER 3: Compact Text-Only Headline Rows */}
+                    {frontPageSlots.headlineRows.length > 0 && (
+                      <section
+                        aria-label="গুরুত্বপূর্ণ শিরোনাম"
+                        className="divide-y divide-[#E5E7EB] dark:divide-[#2C2A25] border-b border-[#E5E7EB] dark:border-[#2C2A25]"
+                      >
+                        {frontPageSlots.headlineRows.map((article) => (
+                          <article key={article.id} className="py-3.5">
                             <button
                               type="button"
                               onClick={() => openArticle(article)}
-                              className="block w-full cursor-pointer"
+                              className="w-full text-left flex items-baseline justify-between gap-4 group cursor-pointer"
+                            >
+                              <h2 className="font-serif text-[17px] sm:text-[18px] font-bold leading-snug text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors">
+                                {article.headline}
+                              </h2>
+                              <span className="hidden sm:inline text-xs text-[#6B7280] dark:text-[#9CA3AF] whitespace-nowrap shrink-0">
+                                {article.publishedAt}
+                              </span>
+                            </button>
+                          </article>
+                        ))}
+                      </section>
+                    )}
+
+                    {/* TIER 4: 2-Column Opinion / Column Pair with Red Author Kicker */}
+                    {frontPageSlots.opinionPair.length > 0 && (
+                      <section
+                        aria-label="মতামত ও বিশ্লেষণ"
+                        className="py-5 border-b border-[#E5E7EB] dark:border-[#2C2A25] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB] dark:divide-[#2C2A25]"
+                      >
+                        {frontPageSlots.opinionPair.map((article, idx) => (
+                          <article
+                            key={article.id}
+                            className={`flex items-start justify-between gap-4 group ${
+                              idx === 0
+                                ? 'pb-4 sm:pb-0 sm:pr-5'
+                                : 'pt-4 sm:pt-0 sm:pl-5'
+                            }`}
+                          >
+                            <div className="flex-1 min-w-0">
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="text-left cursor-pointer block"
+                              >
+                                <h2 className="font-serif text-[17px] sm:text-[18px] font-bold leading-[1.38] text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors mb-2">
+                                  <span className="text-[#D90429] dark:text-[#F87171]">
+                                    {article.category === 'opinion'
+                                      ? `${article.author}-এর মতামত`
+                                      : article.categoryLabel}
+                                  </span>
+                                  <span
+                                    className="text-[#9CA3AF] mx-1.5"
+                                    aria-hidden="true"
+                                  >
+                                    •
+                                  </span>
+                                  {article.headline}
+                                </h2>
+                              </button>
+                              <div className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                                {article.publishedAt}
+                              </div>
+                            </div>
+
+                            {article.imageUrl && (
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="w-[96px] sm:w-[108px] shrink-0 cursor-pointer"
+                              >
+                                <NewsImage
+                                  src={article.imageUrl}
+                                  alt={article.headline}
+                                  aspectClass="aspect-[4/3]"
+                                />
+                              </button>
+                            )}
+                          </article>
+                        ))}
+                      </section>
+                    )}
+
+                    {/* TIER 5: 2-Column Large Visual Feature Cards */}
+                    {frontPageSlots.visualPair.length > 0 && (
+                      <section
+                        aria-label="বিশেষ প্রতিবেদন"
+                        className="py-5 border-b border-[#E5E7EB] dark:border-[#2C2A25] grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB] dark:divide-[#2C2A25]"
+                      >
+                        {frontPageSlots.visualPair.map((article, idx) => (
+                          <article
+                            key={article.id}
+                            className={`group flex flex-col ${
+                              idx === 0
+                                ? 'pb-5 sm:pb-0 sm:pr-5'
+                                : 'pt-5 sm:pt-0 sm:pl-5'
+                            }`}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => openArticle(article)}
+                              className="block w-full mb-3 cursor-pointer"
                             >
                               <NewsImage
                                 src={article.imageUrl}
                                 alt={article.headline}
-                                aspectClass="aspect-[4/3]"
-                                className="rounded-sm"
+                                aspectClass="aspect-[16/10]"
                               />
                             </button>
-                          </div>
-                        )}
-                      </article>
-                    ))}
-                  </div>
+
+                            <button
+                              type="button"
+                              onClick={() => openArticle(article)}
+                              className="text-left cursor-pointer"
+                            >
+                              <h2 className="font-serif text-[19px] sm:text-[20px] font-bold leading-[1.35] text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors mb-2">
+                                {article.headline}
+                              </h2>
+                            </button>
+
+                            <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-[#9CA3AF] mt-auto">
+                              <span>
+                                {article.categoryLabel} · {article.publishedAt}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => toggleBookmark(article.id)}
+                                aria-label="সংরক্ষণ করুন"
+                                className={`p-1 cursor-pointer ${
+                                  bookmarks.includes(article.id)
+                                    ? 'text-[#D90429] dark:text-[#F87171]'
+                                    : 'hover:text-[#121212] dark:hover:text-white'
+                                }`}
+                              >
+                                <Bookmark
+                                  className="w-3.5 h-3.5"
+                                  fill={
+                                    bookmarks.includes(article.id)
+                                      ? 'currentColor'
+                                      : 'none'
+                                  }
+                                />
+                              </button>
+                            </div>
+                          </article>
+                        ))}
+                      </section>
+                    )}
+
+                    {/* TIER 6: Remaining Department Stories */}
+                    {frontPageSlots.remaining.length > 0 && (
+                      <section aria-labelledby="more-news-heading" className="pt-6">
+                        <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#121212] dark:border-[#E5E2DA]">
+                          <h2
+                            id="more-news-heading"
+                            className="font-serif text-lg font-bold text-[#121212] dark:text-[#F2F0EB]"
+                          >
+                            আরও খবর
+                          </h2>
+                          <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+                            {toBengaliDigits(frontPageSlots.remaining.length)}টি প্রতিবেদন
+                          </span>
+                        </div>
+
+                        <div className="divide-y divide-[#E5E7EB] dark:divide-[#2C2A25]">
+                          {frontPageSlots.remaining.map((article) => (
+                            <article
+                              key={article.id}
+                              className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-start group"
+                            >
+                              <div
+                                className={
+                                  article.imageUrl ? 'sm:col-span-8' : 'sm:col-span-12'
+                                }
+                              >
+                                <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1.5">
+                                  <span className="text-[#D90429] dark:text-[#F87171] font-semibold">
+                                    {article.categoryLabel}
+                                  </span>
+                                  <span aria-hidden="true">•</span>
+                                  <span>{article.publishedAt}</span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => openArticle(article)}
+                                  className="text-left cursor-pointer block"
+                                >
+                                  <h3 className="font-serif text-[18px] sm:text-[19px] font-bold leading-snug text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors mb-1.5">
+                                    {article.headline}
+                                  </h3>
+                                </button>
+                                <p className="text-sm leading-relaxed text-[#4B5563] dark:text-[#A8A29E] line-clamp-2 mb-2">
+                                  {article.deck}
+                                </p>
+                                <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                                  <span>
+                                    {article.author} · {article.dateline}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleBookmark(article.id)}
+                                    aria-label="সংরক্ষণ করুন"
+                                    className="inline-flex items-center gap-1 hover:text-[#D90429] dark:hover:text-[#FCA5A5] cursor-pointer"
+                                  >
+                                    <Bookmark
+                                      className="w-3.5 h-3.5"
+                                      fill={
+                                        bookmarks.includes(article.id)
+                                          ? 'currentColor'
+                                          : 'none'
+                                      }
+                                    />
+                                    <span>
+                                      {bookmarks.includes(article.id)
+                                        ? 'সংরক্ষিত'
+                                        : 'সংরক্ষণ'}
+                                    </span>
+                                  </button>
+                                </div>
+                              </div>
+
+                              {article.imageUrl && (
+                                <button
+                                  type="button"
+                                  onClick={() => openArticle(article)}
+                                  className="sm:col-span-4 block w-full cursor-pointer"
+                                >
+                                  <NewsImage
+                                    src={article.imageUrl}
+                                    alt={article.headline}
+                                    aspectClass="aspect-[4/3]"
+                                  />
+                                </button>
+                              )}
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </>
+                ) : (
+                  /* Filtered Category / Search / Saved View */
+                  <section aria-labelledby="filtered-heading">
+                    <div className="flex items-center justify-between pb-3 mb-2 border-b-2 border-[#121212] dark:border-[#E5E2DA]">
+                      <h1
+                        id="filtered-heading"
+                        className="font-serif text-xl sm:text-2xl font-bold text-[#121212] dark:text-[#F2F0EB]"
+                      >
+                        {showSavedOnly
+                          ? 'আপনার সংরক্ষিত সংবাদ'
+                          : searchQuery.trim()
+                          ? `অনুসন্ধানের ফলাফল: “${searchQuery.trim()}”`
+                          : CATEGORIES.find((c) => c.id === selectedCategory)?.label}
+                      </h1>
+                      <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF] tabular-nums">
+                        {toBengaliDigits(filteredStream.length)}টি প্রতিবেদন
+                      </span>
+                    </div>
+
+                    {filteredStream.length === 0 ? (
+                      <div className="py-16 text-center border-b border-[#E5E7EB] dark:border-[#2C2A25]">
+                        <p className="font-serif text-lg font-semibold text-[#121212] dark:text-[#F2F0EB] mb-2">
+                          {showSavedOnly
+                            ? 'এখনো কোনো সংবাদ সংরক্ষণ করা হয়নি'
+                            : 'কোনো প্রাসঙ্গিক সংবাদ পাওয়া যায়নি'}
+                        </p>
+                        <p className="text-sm text-[#6B7280] dark:text-[#A8A29E] mb-5">
+                          {showSavedOnly
+                            ? 'যেকোনো সংবাদের পাশে থাকা বুকমার্ক আইকনে ক্লিক করে পড়ার জন্য সংরক্ষণ করতে পারেন।'
+                            : 'অন্য কোনো শব্দ দিয়ে খুঁজুন অথবা সব খবরে ফিরে যান।'}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSearchQuery('');
+                            resetToFrontPage('all');
+                          }}
+                          className="px-4 py-2 text-xs font-semibold bg-[#121212] hover:bg-[#D90429] dark:bg-[#F2F0EB] dark:text-[#121212] dark:hover:bg-[#D90429] dark:hover:text-white text-white transition-colors cursor-pointer"
+                        >
+                          সব খবর দেখুন
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="divide-y divide-[#E5E7EB] dark:divide-[#2C2A25]">
+                        {filteredStream.map((article) => (
+                          <article
+                            key={article.id}
+                            className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-5 items-start group"
+                          >
+                            <div
+                              className={
+                                article.imageUrl ? 'sm:col-span-8' : 'sm:col-span-12'
+                              }
+                            >
+                              <div className="flex items-center gap-2 text-xs text-[#6B7280] dark:text-[#9CA3AF] mb-1.5">
+                                <span className="text-[#D90429] dark:text-[#F87171] font-semibold">
+                                  {article.categoryLabel}
+                                </span>
+                                <span aria-hidden="true">•</span>
+                                <span>{article.publishedAt}</span>
+                                <span aria-hidden="true">•</span>
+                                <span>{article.readTime}</span>
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="text-left cursor-pointer block"
+                              >
+                                <h2 className="font-serif text-[19px] sm:text-[21px] font-bold leading-snug text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors mb-2">
+                                  {article.headline}
+                                </h2>
+                              </button>
+
+                              <p className="text-sm leading-relaxed text-[#4B5563] dark:text-[#A8A29E] mb-3">
+                                {article.deck}
+                              </p>
+
+                              <div className="flex items-center justify-between text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                                <span>
+                                  {article.author} · {article.dateline}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleBookmark(article.id)}
+                                  aria-label="সংরক্ষণ করুন"
+                                  className="inline-flex items-center gap-1 hover:text-[#D90429] dark:hover:text-[#FCA5A5] cursor-pointer py-1"
+                                >
+                                  <Bookmark
+                                    className="w-3.5 h-3.5"
+                                    fill={
+                                      bookmarks.includes(article.id)
+                                        ? 'currentColor'
+                                        : 'none'
+                                    }
+                                  />
+                                  <span>
+                                    {bookmarks.includes(article.id)
+                                      ? 'সংরক্ষিত'
+                                      : 'সংরক্ষণ'}
+                                  </span>
+                                </button>
+                              </div>
+                            </div>
+
+                            {article.imageUrl && (
+                              <button
+                                type="button"
+                                onClick={() => openArticle(article)}
+                                className="sm:col-span-4 block w-full cursor-pointer"
+                              >
+                                <NewsImage
+                                  src={article.imageUrl}
+                                  alt={article.headline}
+                                  aspectClass="aspect-[4/3]"
+                                />
+                              </button>
+                            )}
+                          </article>
+                        ))}
+                      </div>
+                    )}
+                  </section>
                 )}
               </div>
 
-              {/* Right 4 Cols: E-Paper Teaser, Editorial Opinion, Most Read & Reader Poll */}
-              <aside className="lg:col-span-4 space-y-10">
-                {/* Daily E-Paper Edition Card */}
+              {/* Right Sidebar Rail (3 Cols: E-Paper Card, Most Read, Reader Poll) */}
+              <aside className="lg:col-span-3 lg:pl-6 pt-8 lg:pt-0 space-y-7">
+                {/* Compact E-Paper Edition Card */}
                 <section
                   aria-labelledby="epaper-promo-heading"
-                  className="p-5 bg-[#FAF6EC] dark:bg-[#1A1917] border-2 border-[#111110] dark:border-[#3A3730] rounded-sm space-y-3"
+                  className="p-4 bg-[#F8FAFC] dark:bg-[#1B1A17] border border-[#E5E7EB] dark:border-[#2C2A25] border-t-2 border-t-[#D90429] dark:border-t-[#F87171] space-y-2.5"
                 >
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#111110]/25 dark:border-[#3A3730]">
-                    <span className="text-xs font-bold text-[#991B1B] dark:text-[#F87171]">
-                      আজকের ছাপা সংস্করণ
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    <span className="text-[#D90429] dark:text-[#F87171]">
+                      আজকের ই-পেপার
                     </span>
-                    <span className="text-[11px] text-[#57534E] dark:text-[#A8A29E]">
+                    <span className="text-[#6B7280] dark:text-[#9CA3AF]">
                       ৪ পৃষ্ঠা
                     </span>
                   </div>
                   <h2
                     id="epaper-promo-heading"
-                    className="font-serif text-xl font-bold text-[#111110] dark:text-[#F2F0EB]"
+                    className="font-serif text-lg font-bold text-[#121212] dark:text-[#F2F0EB]"
                   >
-                    গনকথা ই-পেপার
+                    গনকথা ছাপা সংস্করণ
                   </h2>
-                  <p className="text-xs leading-relaxed text-[#44403C] dark:text-[#D6D3CD]">
-                    {formatBengaliDayAndDate(currentTime)} তারিখের পূর্ণাঙ্গ ছাপা পত্রিকার আদলে সাজানো ডিজিটাল সংস্করণ পড়ুন, জুম করুন ও প্রিন্ট করুন।
+                  <p className="text-xs leading-relaxed text-[#4B5563] dark:text-[#D6D3CD]">
+                    {formatBengaliDayAndDate(currentTime)} তারিখের পূর্ণাঙ্গ ছাপা পত্রিকার ডিজিটাল সংস্করণ পড়ুন ও প্রিন্ট করুন।
                   </p>
-                  <div className="pt-1 flex flex-wrap gap-2">
+                  <div className="pt-1 flex gap-2">
                     <button
                       type="button"
                       onClick={() => openEPaper(1)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#111110] hover:bg-[#991B1B] dark:bg-[#F2F0EB] dark:text-[#111110] dark:hover:bg-[#991B1B] dark:hover:text-white text-white rounded-sm transition-colors cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold bg-[#121212] hover:bg-[#D90429] dark:bg-[#F2F0EB] dark:text-[#121212] dark:hover:bg-[#D90429] dark:hover:text-white text-white transition-colors cursor-pointer"
                     >
                       <Newspaper className="w-3.5 h-3.5" />
-                      <span>ই-পেপার পড়ুন</span>
+                      <span>পড়ুন</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => openEPaper(4)}
-                      className="px-3 py-2 text-xs font-medium border border-[#C9C3B5] dark:border-[#3A3730] text-[#111110] dark:text-[#F2F0EB] hover:bg-[#EFECE4] dark:hover:bg-[#262420] rounded-sm transition-colors cursor-pointer"
+                      className="px-3 py-2 text-xs font-medium border border-[#D1D5DB] dark:border-[#3A3730] text-[#121212] dark:text-[#F2F0EB] hover:bg-white dark:hover:bg-[#262420] transition-colors cursor-pointer"
                     >
-                      সম্পাদকীয় পাতা
+                      মতামত পাতা
                     </button>
-                  </div>
-                </section>
-
-                {/* Editorial & Opinion */}
-                <section aria-labelledby="opinion-heading">
-                  <div className="flex items-center justify-between pb-3 mb-4 border-b-2 border-[#111110] dark:border-[#E5E2DA]">
-                    <h2
-                      id="opinion-heading"
-                      className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB]"
-                    >
-                      সম্পাদকীয় ও মতামত
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => resetToFrontPage('opinion')}
-                      className="text-xs font-medium text-[#991B1B] dark:text-[#F87171] hover:underline cursor-pointer"
-                    >
-                      সব মতামত
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-[#DDD8CC] dark:divide-[#2C2A25]">
-                    {opinionArticles.map((op) => (
-                      <article key={op.id} className="py-4 first:pt-1">
-                        <button
-                          type="button"
-                          onClick={() => openArticle(op)}
-                          className="text-left group cursor-pointer block"
-                        >
-                          <h3 className="font-serif text-base font-bold leading-snug text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors mb-2">
-                            {op.headline}
-                          </h3>
-                        </button>
-                        <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E] mb-2">
-                          {op.deck}
-                        </p>
-                        <div className="text-xs font-medium text-[#111110] dark:text-[#F2F0EB]">
-                          {op.author}{' '}
-                          <span className="font-normal text-[#57534E] dark:text-[#A8A29E]">
-                            · {op.authorRole}
-                          </span>
-                        </div>
-                      </article>
-                    ))}
                   </div>
                 </section>
 
@@ -972,26 +1159,26 @@ export default function App() {
                 <section aria-labelledby="most-read-heading">
                   <h2
                     id="most-read-heading"
-                    className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB] pb-3 mb-2 border-b-2 border-[#111110] dark:border-[#E5E2DA]"
+                    className="font-serif text-lg font-bold text-[#121212] dark:text-[#F2F0EB] pb-2 mb-1 border-b-2 border-[#121212] dark:border-[#E5E2DA]"
                   >
                     সর্বাধিক পঠিত
                   </h2>
-                  <ol className="divide-y divide-[#DDD8CC] dark:divide-[#2C2A25]">
+                  <ol className="divide-y divide-[#E5E7EB] dark:divide-[#2C2A25]">
                     {mostReadArticles.map((item, idx) => (
-                      <li key={item.id} className="py-3.5">
+                      <li key={item.id} className="py-3">
                         <button
                           type="button"
                           onClick={() => openArticle(item)}
-                          className="w-full text-left flex items-start gap-3.5 group cursor-pointer"
+                          className="w-full text-left flex items-start gap-3 group cursor-pointer"
                         >
-                          <span className="font-serif text-xl font-bold text-[#991B1B] dark:text-[#F87171] tabular-nums leading-none pt-0.5 shrink-0">
-                            {BENGALI_INDEX[idx]}.
+                          <span className="font-serif text-xl font-bold text-[#D90429] dark:text-[#F87171] tabular-nums leading-none pt-0.5 shrink-0">
+                            {BENGALI_INDEX[idx]}
                           </span>
-                          <div>
-                            <h3 className="font-serif text-sm font-semibold leading-snug text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors">
+                          <div className="min-w-0">
+                            <h3 className="font-serif text-[14px] font-semibold leading-snug text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors">
                               {item.headline}
                             </h3>
-                            <span className="text-xs text-[#57534E] dark:text-[#A8A29E] mt-1 inline-block">
+                            <span className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF] mt-1 inline-block">
                               {item.categoryLabel} · {item.readTime}
                             </span>
                           </div>
@@ -1001,39 +1188,39 @@ export default function App() {
                   </ol>
                 </section>
 
-                {/* Interactive Reader Poll */}
+                {/* Reader Poll */}
                 <ReaderPoll poll={INITIAL_POLL} />
               </aside>
-            </section>
+            </div>
           </div>
         )}
       </main>
 
-      {/* Editorial Broadsheet Footer */}
-      <footer className="border-t-4 border-[#111110] dark:border-[#3A3730] bg-[#161513] dark:bg-[#0B0B0A] text-[#F2F0EB] mt-auto">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/15">
+      {/* Clean Light/Dark Editorial Footer matching Prothom Alo white aesthetic */}
+      <footer className="no-print border-t-2 border-[#121212] dark:border-[#3A3730] bg-[#F8FAFC] dark:bg-[#0B0B0A] text-[#121212] dark:text-[#F2F0EB] mt-auto">
+        <div className="max-w-[1260px] mx-auto px-4 sm:px-6 py-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-[#E5E7EB] dark:border-white/15">
             <div className="md:col-span-5 space-y-3">
-              <GonokothaLogo size="lg" variant="onDark" />
-              <p className="text-sm leading-relaxed text-[#D6D3CD] max-w-sm">
+              <GonokothaLogo size="lg" variant="default" />
+              <p className="text-sm leading-relaxed text-[#4B5563] dark:text-[#D6D3CD] max-w-sm">
                 সত্য, ন্যায্যতা ও জনমানুষের কণ্ঠস্বর তুলে ধরতে প্রতিশ্রুতিবদ্ধ একটি স্বাধীন বাংলা সংবাদমাধ্যম।
               </p>
-              <p className="text-xs text-[#A8A29E]">
+              <p className="text-xs text-[#6B7280] dark:text-[#A8A29E]">
                 সম্পাদকীয় কার্যালয়: ২৪ কারওয়ান বাজার, ঢাকা-১২১৫ · ইমেইল: news@gonokotha.com
               </p>
             </div>
 
             <div className="md:col-span-4">
-              <h3 className="font-serif text-sm font-bold text-white mb-3">
+              <h3 className="font-serif text-sm font-bold text-[#121212] dark:text-white mb-3">
                 বিভাগসমূহ
               </h3>
-              <div className="grid grid-cols-2 gap-2 text-sm text-[#D6D3CD]">
+              <div className="grid grid-cols-2 gap-2 text-sm text-[#374151] dark:text-[#D6D3CD]">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => resetToFrontPage(cat.id)}
-                    className="text-left hover:text-white transition-colors cursor-pointer"
+                    className="text-left hover:text-[#0066CC] dark:hover:text-[#60A5FA] transition-colors cursor-pointer"
                   >
                     {cat.label}
                   </button>
@@ -1042,26 +1229,26 @@ export default function App() {
             </div>
 
             <div className="md:col-span-3 space-y-3">
-              <h3 className="font-serif text-sm font-bold text-white">
-                সংবাদপত্র সংস্করণ
+              <h3 className="font-serif text-sm font-bold text-[#121212] dark:text-white">
+                সংস্করণ ও সেবা
               </h3>
-              <p className="text-xs leading-relaxed text-[#D6D3CD]">
-                প্রতিদিন সকালের নির্বাচিত খবর ও বিশ্লেষণ আপনার ইমেইলে পেতে নিবন্ধন করুন।
+              <p className="text-xs leading-relaxed text-[#4B5563] dark:text-[#D6D3CD]">
+                প্রতিদিন সকালের নির্বাচিত খবর ও বিশ্লেষণ সরাসরি আপনার ইমেইলে পেতে নিবন্ধন করুন।
               </p>
               <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => openEPaper(1)}
-                  className="px-4 py-2 text-xs font-semibold bg-white text-[#111110] hover:bg-[#EFECE4] rounded-sm transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold bg-[#121212] text-white hover:bg-[#D90429] dark:bg-[#F2F0EB] dark:text-[#121212] dark:hover:bg-[#D90429] dark:hover:text-white transition-colors cursor-pointer"
                 >
                   আজকের ই-পেপার
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsNewsletterOpen(true)}
-                  className="px-4 py-2 text-xs font-semibold border border-white/60 text-white hover:bg-white/10 rounded-sm transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold border border-[#D1D5DB] dark:border-white/40 text-[#121212] dark:text-white hover:bg-white dark:hover:bg-white/10 transition-colors cursor-pointer"
                 >
-                  নিউজলেটার সাবস্ক্রাইব
+                  সাবস্ক্রাইব
                 </button>
                 <button
                   type="button"
@@ -1071,7 +1258,7 @@ export default function App() {
                     setShowAdminPanel(true);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
-                  className="px-4 py-2 text-xs font-semibold border border-white/60 text-white rounded-sm hover:bg-white/10 transition-colors cursor-pointer"
+                  className="px-3.5 py-2 text-xs font-semibold border border-[#D1D5DB] dark:border-white/40 text-[#121212] dark:text-white hover:bg-white dark:hover:bg-white/10 transition-colors cursor-pointer"
                 >
                   এডমিন লগইন
                 </button>
@@ -1079,7 +1266,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#A8A29E]">
+          <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#6B7280] dark:text-[#A8A29E]">
             <span>
               © {formatBengaliYear(currentTime)} গনকথা.কম — সর্বস্বত্ব সংরক্ষিত
             </span>

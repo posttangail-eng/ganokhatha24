@@ -76,16 +76,16 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
       {/* Subtle compositor-only reading progress line */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[3px] bg-[#991B1B] dark:bg-[#F87171] origin-left z-50 pointer-events-none"
+        className="fixed top-0 left-0 right-0 h-[3px] bg-[#D90429] dark:bg-[#F87171] origin-left z-50 pointer-events-none"
         style={{ transform: `scaleX(${scrollProgress})` }}
       />
 
       {/* Reader Action Bar */}
-      <div className="border-b border-[#DDD8CC] dark:border-[#2C2A25] py-4 mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="border-b border-[#E5E7EB] dark:border-[#2C2A25] py-4 mb-8 flex flex-wrap items-center justify-between gap-4">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 text-sm font-medium text-[#111110] dark:text-[#F2F0EB] hover:text-[#991B1B] dark:hover:text-[#FCA5A5] transition-colors py-1.5 pr-3 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#111110]"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#121212] dark:text-[#F2F0EB] hover:text-[#D90429] dark:hover:text-[#FCA5A5] transition-colors py-1.5 pr-3 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#121212]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>প্রচ্ছদে ফিরে যান</span>
@@ -93,7 +93,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div
-            className="inline-flex items-center border border-[#C9C3B5] dark:border-[#3A3730] rounded-sm bg-[#EFECE4] dark:bg-[#1B1A17]"
+            className="inline-flex items-center border border-[#D1D5DB] dark:border-[#3A3730] bg-[#F8FAFC] dark:bg-[#1B1A17]"
             role="group"
             aria-label="ফন্টের আকার পরিবর্তন"
           >
@@ -127,10 +127,10 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           <button
             type="button"
             onClick={() => onToggleBookmark(article.id)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-sm border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               isBookmarked
-                ? 'bg-[#111110] border-[#111110] text-white dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#111110]'
-                : 'bg-transparent border-[#C9C3B5] dark:border-[#3A3730] text-[#111110] dark:text-[#F2F0EB] hover:bg-[#EFECE4] dark:hover:bg-[#262420]'
+                ? 'bg-[#121212] border-[#121212] text-white dark:bg-[#F2F0EB] dark:border-[#F2F0EB] dark:text-[#121212]'
+                : 'bg-white dark:bg-transparent border-[#D1D5DB] dark:border-[#3A3730] text-[#121212] dark:text-[#F2F0EB] hover:bg-[#F8FAFC] dark:hover:bg-[#262420]'
             }`}
           >
             <Bookmark
@@ -143,7 +143,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-sm border border-[#C9C3B5] dark:border-[#3A3730] text-[#111110] dark:text-[#F2F0EB] hover:bg-[#EFECE4] dark:hover:bg-[#262420] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium border border-[#D1D5DB] dark:border-[#3A3730] bg-white dark:bg-transparent text-[#121212] dark:text-[#F2F0EB] hover:bg-[#F8FAFC] dark:hover:bg-[#262420] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {copied ? (
               <>
@@ -164,8 +164,8 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
         <div className="lg:col-span-8">
           {/* Unboxed Metadata Kicker */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#57534E] dark:text-[#A8A29E] mb-4">
-            <span className="text-[#991B1B] dark:text-[#F87171] font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#6B7280] dark:text-[#A8A29E] mb-4">
+            <span className="text-[#D90429] dark:text-[#F87171] font-semibold">
               {article.categoryLabel}
             </span>
             <span aria-hidden="true">·</span>
@@ -174,28 +174,28 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
             <span>{article.readTime}</span>
           </div>
 
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold leading-[1.28] text-[#111110] dark:text-[#F2F0EB] headline-balance mb-5">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-[40px] font-bold leading-[1.28] text-[#121212] dark:text-[#F2F0EB] headline-balance mb-5">
             {article.headline}
           </h1>
 
-          <p className="text-lg sm:text-xl leading-relaxed text-[#44403C] dark:text-[#D6D3CD] mb-6">
+          <p className="text-lg sm:text-xl leading-relaxed text-[#4B5563] dark:text-[#D6D3CD] mb-6">
             {article.deck}
           </p>
 
           {/* Author Byline */}
-          <div className="py-4 border-y border-[#DDD8CC] dark:border-[#2C2A25] mb-8 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div className="py-4 border-y border-[#E5E7EB] dark:border-[#2C2A25] mb-8 flex flex-wrap items-center justify-between gap-2 text-sm">
             <div>
-              <span className="font-semibold text-[#111110] dark:text-[#F2F0EB]">
+              <span className="font-semibold text-[#121212] dark:text-[#F2F0EB]">
                 {article.author}
               </span>
-              <span className="mx-2 text-[#A8A29E]" aria-hidden="true">
+              <span className="mx-2 text-[#9CA3AF]" aria-hidden="true">
                 ·
               </span>
-              <span className="text-[#57534E] dark:text-[#A8A29E]">
+              <span className="text-[#6B7280] dark:text-[#A8A29E]">
                 {article.authorRole}
               </span>
             </div>
-            <span className="text-xs text-[#57534E] dark:text-[#A8A29E]">
+            <span className="text-xs text-[#6B7280] dark:text-[#A8A29E]">
               প্রতিবেদন স্থান: {article.dateline}
             </span>
           </div>
@@ -208,10 +208,9 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 src={article.imageUrl}
                 alt={article.headline}
                 aspectClass="aspect-[16/9]"
-                className="rounded-sm"
               />
               {article.imageCaption && (
-                <figcaption className="mt-2.5 text-xs italic text-[#57534E] dark:text-[#A8A29E] border-b border-[#DDD8CC] dark:border-[#2C2A25] pb-3">
+                <figcaption className="mt-2.5 text-xs text-[#6B7280] dark:text-[#A8A29E] border-b border-[#E5E7EB] dark:border-[#2C2A25] pb-3">
                   {article.imageCaption}
                 </figcaption>
               )}
@@ -219,19 +218,19 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
           )}
 
           {/* Long-Form Editorial Prose Column */}
-          <div className={`max-w-prose space-y-6 text-[#1C1917] dark:text-[#E7E4DC] ${proseSizeClass}`}>
+          <div className={`max-w-prose space-y-6 text-[#1F2937] dark:text-[#E7E4DC] ${proseSizeClass}`}>
             {article.body.map((paragraph, idx) => (
               <React.Fragment key={idx}>
                 <p
                   className={
                     idx === 0
-                      ? 'first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#991B1B] dark:first-letter:text-[#F87171]'
+                      ? 'first-letter:font-serif first-letter:text-5xl first-letter:font-bold first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none first-letter:text-[#D90429] dark:first-letter:text-[#F87171]'
                       : ''
                   }
                 >
                   {idx === 0 ? (
                     <>
-                      <span className="font-semibold text-[#111110] dark:text-white">
+                      <span className="font-semibold text-[#121212] dark:text-white">
                         {article.dateline}:{' '}
                       </span>
                       {paragraph}
@@ -242,7 +241,7 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                 </p>
 
                 {idx === 1 && article.pullQuote && (
-                  <blockquote className="my-8 py-6 border-y border-[#C9C3B5] dark:border-[#3A3730] font-serif text-xl sm:text-2xl italic leading-relaxed text-[#111110] dark:text-[#F2F0EB]">
+                  <blockquote className="my-8 py-5 border-y border-[#E5E7EB] dark:border-[#3A3730] font-serif text-xl sm:text-2xl italic leading-relaxed text-[#121212] dark:text-[#F2F0EB]">
                     “{article.pullQuote}”
                   </blockquote>
                 )}
@@ -252,13 +251,13 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
         </div>
 
         {/* 30% Margin Rail: Related Stories & Editorial Colophon */}
-        <aside className="lg:col-span-4 lg:border-l lg:border-[#DDD8CC] dark:lg:border-[#2C2A25] lg:pl-8">
-          <div className="lg:sticky lg:top-24 space-y-8">
+        <aside className="lg:col-span-4 lg:border-l lg:border-[#E5E7EB] dark:lg:border-[#2C2A25] lg:pl-8">
+          <div className="lg:sticky lg:top-20 space-y-8">
             <div>
-              <h2 className="font-serif text-lg font-bold text-[#111110] dark:text-[#F2F0EB] pb-3 border-b-2 border-[#111110] dark:border-[#E5E2DA]">
+              <h2 className="font-serif text-lg font-bold text-[#121212] dark:text-[#F2F0EB] pb-3 border-b-2 border-[#121212] dark:border-[#E5E2DA]">
                 এই বিভাগের আরও খবর
               </h2>
-              <div className="divide-y divide-[#DDD8CC] dark:divide-[#2C2A25]">
+              <div className="divide-y divide-[#E5E7EB] dark:divide-[#2C2A25]">
                 {relatedArticles.map((item) => (
                   <button
                     key={item.id}
@@ -266,14 +265,14 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
                     onClick={() => onSelectArticle(item)}
                     className="w-full text-left py-4 group cursor-pointer block"
                   >
-                    <div className="text-xs text-[#57534E] dark:text-[#A8A29E] mb-1.5 flex items-center gap-1.5">
-                      <span className="text-[#991B1B] dark:text-[#F87171] font-medium">
+                    <div className="text-xs text-[#6B7280] dark:text-[#A8A29E] mb-1.5 flex items-center gap-1.5">
+                      <span className="text-[#D90429] dark:text-[#F87171] font-medium">
                         {item.categoryLabel}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span>{item.readTime}</span>
                     </div>
-                    <h3 className="font-serif text-base font-semibold leading-snug text-[#111110] dark:text-[#F2F0EB] group-hover:text-[#991B1B] dark:group-hover:text-[#FCA5A5] transition-colors">
+                    <h3 className="font-serif text-base font-semibold leading-snug text-[#121212] dark:text-[#F2F0EB] group-hover:text-[#0066CC] dark:group-hover:text-[#60A5FA] transition-colors">
                       {item.headline}
                     </h3>
                   </button>
@@ -281,11 +280,11 @@ export const ArticleReader: React.FC<ArticleReaderProps> = ({
               </div>
             </div>
 
-            <div className="p-5 bg-[#EFECE4] dark:bg-[#1B1A17] border border-[#DDD8CC] dark:border-[#2C2A25] rounded-sm">
-              <p className="font-serif text-sm font-bold text-[#111110] dark:text-[#F2F0EB] mb-2">
+            <div className="p-5 bg-[#F8FAFC] dark:bg-[#1B1A17] border border-[#E5E7EB] dark:border-[#2C2A25]">
+              <p className="font-serif text-sm font-bold text-[#121212] dark:text-[#F2F0EB] mb-2">
                 গনকথা.কম সম্পাদকীয় নীতি
               </p>
-              <p className="text-xs leading-relaxed text-[#57534E] dark:text-[#A8A29E]">
+              <p className="text-xs leading-relaxed text-[#4B5563] dark:text-[#A8A29E]">
                 গনকথা.কম তথ্য-যাচাই ও নিরপেক্ষ সাংবাদিকতার প্রতি দায়বদ্ধ। এই প্রতিবেদন সম্পর্কে কোনো তথ্যগত সংশোধনী বা মতামত থাকলে ইমেইল করুন: news@gonokotha.com
               </p>
             </div>
